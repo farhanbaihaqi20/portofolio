@@ -31,7 +31,7 @@ export default function App() {
   } | null>(null);
 
   const openPalette = useCallback(() => setPaletteOpen((prev) => !prev), []);
-  useKeyboardShortcuts(openPalette);
+  useKeyboardShortcuts({ onOpenPalette: openPalette, onToggleTheme: toggleTheme });
 
   useEffect(() => {
     let rafId = 0;

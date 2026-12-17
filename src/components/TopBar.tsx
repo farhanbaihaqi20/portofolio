@@ -30,7 +30,9 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: T
           <span className="brand-monogram" aria-hidden="true">
             {profile.monogram}
           </span>
-          <span>{profile.name}</span>
+          <span className="brand-path">
+            <span className="brand-tilde">~/</span>farhan<span className="brand-caret" aria-hidden="true">_</span>
+          </span>
         </a>
 
         <nav className="topbar-nav" aria-label="Primary sections">
@@ -56,13 +58,12 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: T
             type="button"
             className="util-btn theme-btn"
             onClick={onToggleTheme}
-            aria-label={`Switch to ${theme === 'paper' ? 'Charcoal' : 'Paper'} theme`}
-            title={`Switch to ${theme === 'paper' ? 'Matte Charcoal' : 'Daylight Paper'}`}
+            aria-label={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
+            title={theme === 'paper' ? 'Dark mode (T)' : 'Light mode (T)'}
           >
             <span className="theme-icon-spin" key={theme}>
-              {theme === 'paper' ? <Moon size={13} strokeWidth={1.75} /> : <Sun size={13} strokeWidth={1.75} />}
+              {theme === 'paper' ? <Moon size={14} strokeWidth={1.75} /> : <Sun size={14} strokeWidth={1.75} />}
             </span>
-            <span>{theme === 'paper' ? 'Charcoal' : 'Paper'}</span>
           </button>
 
           <button

@@ -1,21 +1,89 @@
-import { ArrowDownRight, ArrowUpRight, FileText } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, Check, Copy, FileText, Terminal } from 'lucide-react';
 import { certificates, projects } from '../content';
 import { experience } from '../content/experience';
 import { profile } from '../content/profile';
+import { ScrambleText } from './ScrambleText';
+
+const KINETIC_MODES = [
+  { code: '01', verb: 'building', detail: 'web apps with React, Next.js & Supabase' },
+  { code: '02', verb: 'shipping', detail: 'installable PWAs like MyKuliahLife' },
+  { code: '03', verb: 'studying', detail: 'web security, CTF labs & networking' },
+  { code: '04', verb: 'researching', detail: 'HCI evaluation & applied ML models' },
+];
+
+type ConsoleTab = 'now' | 'stack' | 'ping';
 
 export function HeroDossier() {
+  const [modeIndex, setModeIndex] = useState(0);
+  const [consoleTab, setConsoleTab] = useState<ConsoleTab>('now');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setModeIndex((prev) => (prev + 1) % KINETIC_MODES.length);
+    }, 3400);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const currentMode = KINETIC_MODES[modeIndex];
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 1800);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
   return (
     <section id="top" className="hero">
       <div className="container hero-grid">
         <div className="reveal">
-          <div className="hero-eyebrow">
-            <span className="status-dot" aria-hidden="true" />
+          <div className="cli-eyebrow">
+            <Terminal size={13} strokeWidth={1.8} className="cli-icon" aria-hidden="true" />
+            <span className="cli-cmd">whoami</span>
+            <span className="cli-sep" aria-hidden="true">/</span>
+            <span className="status-dot is-live" aria-hidden="true" />
             <span>{profile.availability}</span>
           </div>
 
-          <h1 className="hero-headline reveal reveal-d1">
-            {profile.headlinePrimary} <em>{profile.headlineAccent}</em>
+          <h1 className="hero-dev-title reveal reveal-d1">
+            <span className="hero-greeting">Hi, I&apos;m</span>
+            <span className="hero-name-line">
+              <ScrambleText text="Farhan Baihaqi" durationMs={680} scrambleOnHover />
+              <span className="hero-name-dot" aria-hidden="true">.</span>
+            </span>
           </h1>
+
+          <div className="hero-kinetic-bar reveal reveal-d2" aria-live="polite">
+            <div className="kinetic-line">
+              <span className="kinetic-prompt" aria-hidden="true">&gt;</span>
+              <span className="kinetic-verb">{currentMode.verb}</span>
+              <span className="kinetic-detail">
+                <ScrambleText text={currentMode.detail} durationMs={460} />
+                <span className="kinetic-cursor" aria-hidden="true" />
+              </span>
+            </div>
+
+            <div className="kinetic-pips" role="tablist" aria-label="Focus areas">
+              {KINETIC_MODES.map((m, idx) => (
+                <button
+                  key={m.code}
+                  type="button"
+                  role="tab"
+                  aria-selected={modeIndex === idx}
+                  className={`kinetic-pip${modeIndex === idx ? ' is-active' : ''}`}
+                  onClick={() => setModeIndex(idx)}
+                  title={`${m.verb} ${m.detail}`}
+                >
+                  {m.code}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <p className="hero-sub reveal reveal-d2">{profile.subheadline}</p>
 
@@ -44,16 +112,111 @@ export function HeroDossier() {
             )}
           </div>
 
-          <div className="hero-now reveal reveal-d3">
-            <div className="hero-now-label">Currently · Semarang, ID</div>
-            <p>{profile.nowSummary}</p>
+          <div className="dev-console reveal reveal-d3">
+            <div className="dev-console-bar">
+              <div className="dev-console-tabs" role="tablist" aria-label="Quick developer info">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={consoleTab === 'now'}
+                  className={`dev-tab${consoleTab === 'now' ? ' is-active' : ''}`}
+                  onClick={() => setConsoleTab('now')}
+                >
+                  now.txt
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={consoleTab === 'stack'}
+                  className={`dev-tab${consoleTab === 'stack' ? ' is-active' : ''}`}
+                  onClick={() => setConsoleTab('stack')}
+                >
+                  stack.cfg
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={consoleTab === 'ping'}
+                  className={`dev-tab${consoleTab === 'ping' ? ' is-active' : ''}`}
+                  onClick={() => setConsoleTab('ping')}
+                >
+                  ping.sh
+                </button>
+              </div>
+              <span className="dev-console-hint">press / or Ctrl+K</span>
+            </div>
+
+            <div key={consoleTab} className="dev-console-body view-swap">
+              {consoleTab === 'now' && (
+                <div className="dev-lines">
+                  <div className="dev-line">
+                    <span className="dev-ln">01</span>
+                    <span>
+                      <span className="dev-key">location:</span> Semarang, ID (UTC+7)
+                    </span>
+                  </div>
+                  <div className="dev-line">
+                    <span className="dev-ln">02</span>
+                    <span>
+                      <span className="dev-key">active:</span> {profile.nowSummary}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {consoleTab === 'stack' && (
+                <div className="dev-lines">
+                  <div className="dev-line">
+                    <span className="dev-ln">01</span>
+                    <span>
+                      <span className="dev-key">frontend:</span> React, Next.js, TypeScript, Vite, PWA
+                    </span>
+                  </div>
+                  <div className="dev-line">
+                    <span className="dev-ln">02</span>
+                    <span>
+                      <span className="dev-key">backend:</span> Supabase (Auth, RLS, Realtime), PostgreSQL, MariaDB
+                    </span>
+                  </div>
+                  <div className="dev-line">
+                    <span className="dev-ln">03</span>
+                    <span>
+                      <span className="dev-key">security:</span> Linux / WSL, XSS, SQLi, IDOR, MikroTik, CTF
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {consoleTab === 'ping' && (
+                <div className="dev-lines">
+                  <div className="dev-line">
+                    <span className="dev-ln">01</span>
+                    <span className="dev-ping-row">
+                      <span>
+                        <span className="dev-key">mail:</span> {profile.email}
+                      </span>
+                      <button type="button" className="dev-copy-btn" onClick={handleCopyEmail}>
+                        {copiedEmail ? <Check size={11} strokeWidth={2} /> : <Copy size={11} strokeWidth={1.75} />}
+                        <span>{copiedEmail ? 'copied' : 'copy'}</span>
+                      </button>
+                    </span>
+                  </div>
+                  <div className="dev-line">
+                    <span className="dev-ln">02</span>
+                    <span>
+                      <span className="dev-key">orcid:</span> {profile.socials.orcidId}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         <aside className="dossier-card reveal reveal-d2" aria-label="Profile overview">
           <div className="dossier-head">
-            <span>PROFILE · {profile.handle.toUpperCase()}</span>
-            <span>UNNES · CS</span>
+            <span>profile.json · {profile.handle}</span>
+            <span className="dossier-head-status">UNNES · CS</span>
           </div>
 
           <div className="dossier-portrait-wrap">

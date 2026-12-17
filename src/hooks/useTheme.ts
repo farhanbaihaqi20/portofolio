@@ -5,7 +5,7 @@ export type ThemeMode = 'paper' | 'charcoal';
 const STORAGE_KEY = 'fb_theme';
 
 function getInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'paper';
+  if (typeof window === 'undefined') return 'charcoal';
   const attr = document.documentElement.getAttribute('data-theme');
   if (attr === 'paper' || attr === 'charcoal') return attr;
   try {
@@ -14,7 +14,7 @@ function getInitialTheme(): ThemeMode {
   } catch {
     // ignore storage errors
   }
-  return 'paper';
+  return 'charcoal';
 }
 
 export function useTheme() {
@@ -30,7 +30,7 @@ export function useTheme() {
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'paper' ? 'charcoal' : 'paper'));
+    setTheme((prev) => (prev === 'charcoal' ? 'paper' : 'charcoal'));
   }, []);
 
   return { theme, setTheme, toggleTheme };

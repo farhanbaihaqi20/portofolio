@@ -11,37 +11,48 @@ export function ExperienceSection() {
               03
             </span>
             <div className="section-title-group">
-              <span className="section-kicker">Timeline</span>
+              <span className="section-kicker">git log · timeline</span>
               <h2 className="section-title">Experience &amp; Technical Training</h2>
             </div>
-            <div className="section-meta">{experience.length} MILESTONES · 2025 - 2026</div>
+            <div className="section-meta">{experience.length} COMMITS · 2025 - 2026</div>
           </header>
         </Reveal>
 
-        <div className="exp-ledger">
-          {experience.map((item, index) => (
-            <Reveal key={item.id} delay={Math.min(index * 45, 180)}>
-              <article className="exp-row">
-                <div className="exp-left">
-                  <span className="exp-period">{item.period}</span>
-                  <span className="exp-category">{item.category}</span>
-                </div>
+        <div className="exp-ledger git-timeline">
+          {experience.map((item, index) => {
+            const refTag = item.ongoing
+              ? 'HEAD -> main'
+              : `v${item.sortDate.slice(0, 7).replace('-', '.')}`;
 
-                <div className="exp-right">
-                  <h3 className="exp-role">{item.role}</h3>
-                  <p className="exp-org">{item.organization}</p>
-                  <p className="exp-summary">{item.summary}</p>
-                  <div className="exp-tags">
-                    {item.tags.map((tag) => (
-                      <span key={tag} className="tag">
-                        {tag}
-                      </span>
-                    ))}
+            return (
+              <Reveal key={item.id} delay={Math.min(index * 45, 180)}>
+                <article className={`exp-row${item.ongoing ? ' is-head' : ''}`}>
+                  <div className="git-rail" aria-hidden="true">
+                    <span className={`git-node${item.ongoing ? ' is-head' : ''}`} />
                   </div>
-                </div>
-              </article>
-            </Reveal>
-          ))}
+
+                  <div className="exp-left">
+                    <span className={`git-ref${item.ongoing ? ' is-head' : ''}`}>{refTag}</span>
+                    <span className="exp-period">{item.period}</span>
+                    <span className="exp-category">{item.category}</span>
+                  </div>
+
+                  <div className="exp-right">
+                    <h3 className="exp-role">{item.role}</h3>
+                    <p className="exp-org">{item.organization}</p>
+                    <p className="exp-summary">{item.summary}</p>
+                    <div className="exp-tags">
+                      {item.tags.map((tag) => (
+                        <span key={tag} className="tag">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>

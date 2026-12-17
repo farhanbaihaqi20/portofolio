@@ -1,8 +1,13 @@
+import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { profile } from '../content/profile';
+import { trackPointer } from '../utils/pointer';
 import { Reveal } from './Reveal';
 
+type TierFilter = 'all' | 'primary' | 'applied';
+
 export function AboutSection() {
+  const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const totalTools = profile.skills.reduce((sum, g) => sum + g.items.length, 0);
 
   return (
@@ -79,21 +84,46 @@ export function AboutSection() {
           <div className="capabilities-wrap">
             <div className="capabilities-bar">
               <span className="capabilities-title">TECHNICAL STACK</span>
-              <div className="capabilities-legend" aria-label="Skill tier legend">
-                <span className="legend-item">
+              <div className="tier-filter-group" role="tablist" aria-label="Filter skill tier">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tierFilter === 'all'}
+                  className={`tier-filter-btn${tierFilter === 'all' ? ' is-active' : ''}`}
+                  onClick={() => setTierFilter('all')}
+                >
+                  All ({totalTools})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tierFilter === 'primary'}
+                  className={`tier-filter-btn${tierFilter === 'primary' ? ' is-active' : ''}`}
+                  onClick={() => setTierFilter('primary')}
+                >
                   <span className="tier-dot is-primary" aria-hidden="true" />
                   <span>Daily driver</span>
-                </span>
-                <span className="legend-item">
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tierFilter === 'applied'}
+                  className={`tier-filter-btn${tierFilter === 'applied' ? ' is-active' : ''}`}
+                  onClick={() => setTierFilter('applied')}
+                >
                   <span className="tier-dot" aria-hidden="true" />
-                  <span>Applied &amp; practiced</span>
-                </span>
+                  <span>Applied</span>
+                </button>
               </div>
             </div>
 
             <div className="capabilities-grid" aria-label="Technical skills matrix">
               {profile.skills.map((group) => (
-                <div key={group.id} className="cap-card">
+                <div
+                  key={group.id}
+                  className="cap-card surface-sheen"
+                  onMouseMove={trackPointer}
+                >
                   <div className="cap-card-head">
                     <div className="cap-card-title-row">
                       <span className="cap-code">{group.code}</span>
@@ -107,18 +137,23 @@ export function AboutSection() {
                   <p className="cap-subtitle">{group.subtitle}</p>
 
                   <ul className="cap-chips">
-                    {group.items.map((item) => (
-                      <li
-                        key={item.name}
-                        className={`cap-chip${item.primary ? ' is-primary' : ''}`}
-                      >
-                        <span
-                          className={`tier-dot${item.primary ? ' is-primary' : ''}`}
-                          aria-hidden="true"
-                        />
-                        <span>{item.name}</span>
-                      </li>
-                    ))}
+                    {group.items.map((item) => {
+                      const dimmed =
+                        (tierFilter === 'primary' && !item.primary) ||
+                        (tierFilter === 'applied' && Boolean(item.primary));
+                      return (
+                        <li
+                          key={item.name}
+                          className={`cap-chip${item.primary ? ' is-primary' : ''}${dimmed ? ' is-dimmed' : ''}`}
+                        >
+                          <span
+                            className={`tier-dot${item.primary ? ' is-primary' : ''}`}
+                            aria-hidden="true"
+                          />
+                          <span>{item.name}</span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ))}

@@ -84,9 +84,9 @@ export function CommandPalette({
       {
         id: 'util-theme',
         group: 'Utilities',
-        label: `Switch theme to ${theme === 'paper' ? 'Matte Charcoal' : 'Daylight Paper'}`,
-        hint: 'Theme',
-        keywords: 'theme dark light paper charcoal mode',
+        label: theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode',
+        hint: 'Display',
+        keywords: 'theme dark light mode',
         run: () => {
           onToggleTheme();
           onClose();
@@ -150,7 +150,10 @@ export function CommandPalette({
   }, [actions, query]);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    const frameId = window.requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+    return () => window.cancelAnimationFrame(frameId);
   }, []);
 
   useEffect(() => {

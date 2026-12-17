@@ -22,6 +22,17 @@ export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
       return;
     }
 
+    const revealIfInView = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 100 && rect.bottom >= -100) {
+        setVisible(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (revealIfInView()) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -29,11 +40,22 @@ export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
           observer.disconnect();
         }
       },
-      { threshold: 0.06, rootMargin: '0px 0px -36px 0px' },
+      { threshold: 0.01, rootMargin: '80px 0px 80px 0px' },
     );
 
+    const onHashOrScroll = () => {
+      if (revealIfInView()) {
+        observer.disconnect();
+        window.removeEventListener('hashchange', onHashOrScroll);
+      }
+    };
+
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener('hashchange', onHashOrScroll);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('hashchange', onHashOrScroll);
+    };
   }, []);
 
   return (

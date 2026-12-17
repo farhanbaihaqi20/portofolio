@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { profile } from '../content/profile';
 import type { ThemeMode } from '../hooks/useTheme';
+import { trackPointer } from '../utils/pointer';
 import { Reveal } from './Reveal';
 
 interface ContactFooterProps {
-  theme: ThemeMode;
+  theme?: ThemeMode;
 }
 
-export function ContactFooter({ theme }: ContactFooterProps) {
+export function ContactFooter({ theme: _theme }: ContactFooterProps) {
+  void _theme;
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -78,7 +80,7 @@ export function ContactFooter({ theme }: ContactFooterProps) {
               <div className="dispatch-primary">
                 <div className="dispatch-info">
                   <div className="dispatch-status">
-                    <span className="status-dot" aria-hidden="true" />
+                    <span className="status-dot is-live" aria-hidden="true" />
                     <span>{profile.availability}</span>
                   </div>
                   <h3 className="dispatch-title">Direct Email</h3>
@@ -89,7 +91,7 @@ export function ContactFooter({ theme }: ContactFooterProps) {
                 </div>
 
                 <div className="dispatch-email-box">
-                  <div className="dispatch-email-label">EMAIL ADDRESS</div>
+                  <div className="dispatch-email-label">$ mailto</div>
                   <a href={`mailto:${profile.email}`} className="dispatch-email-addr">
                     {profile.email}
                   </a>
@@ -118,7 +120,8 @@ export function ContactFooter({ theme }: ContactFooterProps) {
                     href={ch.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="channel-tile"
+                    className="channel-tile surface-sheen"
+                    onMouseMove={trackPointer}
                   >
                     <div className="channel-tile-top">
                       <span className="channel-code">{ch.code}</span>
@@ -135,12 +138,27 @@ export function ContactFooter({ theme }: ContactFooterProps) {
         </div>
       </section>
 
-      <footer className="footer">
+      <footer className="footer statusbar-footer">
         <div className="container footer-inner">
-          <span>
-            © {new Date().getFullYear()} {profile.name} · {profile.university}
-          </span>
-          <span>Theme: {theme === 'paper' ? 'Daylight Paper' : 'Matte Charcoal'}</span>
+          <div className="statusbar-left">
+            <span className="statusbar-mode">NORMAL</span>
+            <span>{profile.handle}</span>
+            <span className="statusbar-sep">·</span>
+            <span>© {new Date().getFullYear()} {profile.name}</span>
+          </div>
+
+          <div className="statusbar-keys" aria-label="Keyboard shortcuts">
+            <span>
+              <kbd>/</kbd> search
+            </span>
+            <span>
+              <kbd>T</kbd> theme
+            </span>
+            <span>
+              <kbd>Esc</kbd> close
+            </span>
+          </div>
+
           <a href="#top" className="btn-ghost btn-sm" style={{ padding: '0.25rem 0.5rem' }}>
             <ArrowUp size={13} strokeWidth={1.75} />
             <span>Top</span>
