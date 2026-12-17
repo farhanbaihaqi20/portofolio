@@ -18,6 +18,7 @@ html {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 body {
@@ -31,7 +32,7 @@ body {
   background-size: 28px 28px;
   color: var(--ink-primary);
   transition: background-color 0.22s ease, color 0.22s ease;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Tactile micro-grain overlay — archival paper feel */
@@ -720,6 +721,8 @@ img {
 .project-row {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.95fr);
+  width: 100%;
+  max-width: 100%;
   border: 1px solid var(--rule-hairline);
   background-color: var(--bg-surface);
   transition: border-color 0.2s ease;
@@ -849,7 +852,9 @@ img {
 }
 
 .project-info {
-  padding: clamp(1.25rem, 2.5vw, 2rem);
+  min-width: 0;
+  max-width: 100%;
+  padding: clamp(1.15rem, 2.5vw, 2rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -912,16 +917,20 @@ img {
 }
 
 .project-preview-col {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   background-color: var(--mat-bg);
 }
 
 .project-browser-bar {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.65rem;
   padding: 0.5rem 0.85rem;
   background-color: var(--bg-inset);
   border-bottom: 1px solid var(--rule-hairline);
@@ -931,6 +940,8 @@ img {
 }
 
 .project-url-text {
+  display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -995,12 +1006,18 @@ img {
 
 .project-shot-caption {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 0.65rem;
   margin-top: 0.65rem;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--ink-secondary);
+}
+
+.project-shot-caption > span:first-child {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .project-shot-btn:hover .project-shot-caption {
@@ -2272,7 +2289,7 @@ img {
   .case-study-grid,
   .lightbox-body,
   .mobile-sim-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-info,
@@ -2313,7 +2330,7 @@ img {
   }
 
   .section-header {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   .section-meta {
@@ -2325,7 +2342,7 @@ img {
   .capabilities-grid,
   .channel-grid,
   .sim-screen-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cap-card,
@@ -2341,8 +2358,91 @@ img {
 
   .exp-row,
   .profile-spec-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
+  }
+
+  .exp-row {
+    margin-inline: 0;
+    padding-inline: 0.75rem;
+  }
+
+  .hero-kinetic-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+
+  .dev-console-hint {
+    display: none;
+  }
+
+  .project-info {
+    padding: 1.05rem;
+    gap: 1rem;
+  }
+
+  .project-title {
+    font-size: 1.2rem;
+    overflow-wrap: break-word;
+  }
+
+  .project-summary {
+    font-size: 0.875rem;
+  }
+
+  .project-actions {
+    gap: 0.45rem;
+  }
+
+  .project-actions .btn-sm {
+    padding: 0.42rem 0.68rem;
+    font-size: 0.74rem;
+  }
+
+  .project-browser-bar {
+    padding: 0.45rem 0.7rem;
+    gap: 0.5rem;
+    font-size: 0.66rem;
+  }
+
+  .chrome-dots,
+  .url-proto {
+    display: none;
+  }
+
+  .project-shot-btn {
+    padding: 0.7rem;
+  }
+
+  .project-shot-caption {
+    font-size: 0.65rem;
+  }
+
+  .flagship-gallery-strip {
+    gap: 0.45rem;
+  }
+
+  .phone-shot figcaption {
+    font-size: 0.58rem;
+  }
+
+  .modal-backdrop {
+    padding: 0.45rem;
+  }
+
+  .modal-shell {
+    height: 94vh;
+    height: 94dvh;
+  }
+
+  .modal-header {
+    padding: 0.65rem 0.8rem;
+  }
+
+  .workbench-footnote {
+    padding: 0.55rem 0.8rem;
+    font-size: 0.66rem;
   }
 }
 
@@ -2372,6 +2472,8 @@ img {
 
 /* One-shot scroll reveal (never hides content once visible) */
 .scroll-reveal {
+  min-width: 0;
+  max-width: 100%;
   opacity: 0;
   transform: translateY(16px);
   transition:
@@ -2527,6 +2629,8 @@ img {
 
 .caption-arrow {
   display: inline-block;
+  flex-shrink: 0;
+  white-space: nowrap;
   transition: transform 0.22s var(--ease-out);
 }
 
@@ -2852,10 +2956,12 @@ img {
 }
 
 .browser-url-wrap {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 0.6rem;
   min-width: 0;
+  overflow: hidden;
 }
 
 .chrome-dots {
@@ -3040,12 +3146,151 @@ img {
 
 @media (max-width: 720px) {
   .git-timeline .exp-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .git-rail,
   .statusbar-keys {
     display: none;
+  }
+}
+
+.project-row.is-clickable,
+.cert-card.is-clickable {
+  cursor: pointer;
+}
+
+.project-row.is-clickable:hover .project-title,
+.cert-card.is-clickable:hover .cert-title {
+  color: var(--accent-signal);
+}
+
+.project-title,
+.cert-title {
+  transition: color 0.18s ease;
+}
+
+.modal-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.modal-close-mobile {
+  display: none;
+  flex-shrink: 0;
+}
+
+@media (max-width: 980px) {
+  .preview-stage {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 1rem;
+  }
+
+  .mobile-sim-layout {
+    gap: 1.15rem;
+  }
+
+  .mobile-sim-device {
+    max-height: none;
+  }
+
+  .sim-device-screen {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 720px) {
+  .modal-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .modal-top-bar {
+    width: 100%;
+  }
+
+  .modal-close-mobile {
+    display: inline-flex;
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .modal-close-desktop,
+  .modal-status-tag,
+  .modal-ext-link {
+    display: none;
+  }
+
+  .modal-controls {
+    width: 100%;
+    gap: 0.4rem;
+  }
+
+  .modal-controls .segmented-btn {
+    padding: 0.3rem 0.52rem;
+    font-size: 0.68rem;
+  }
+
+  .modal-controls .util-btn {
+    height: 28px;
+    padding: 0 0.5rem;
+    font-size: 0.68rem;
+  }
+
+  .preview-stage {
+    padding: 0.75rem;
+  }
+
+  .sim-kicker,
+  .sim-heading,
+  .sim-desc {
+    display: none;
+  }
+
+  .mobile-sim-sidebar {
+    gap: 0.65rem;
+  }
+
+  .sim-screen-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-top: 0;
+  }
+
+  .sim-screen-btn {
+    padding: 0.46rem 0.55rem;
+    gap: 0.38rem;
+    font-size: 0.7rem;
+  }
+
+  .sim-launch-group {
+    margin-top: 0;
+    gap: 0.45rem;
+  }
+
+  .sim-launch-group .btn-sm {
+    padding: 0.4rem 0.62rem;
+    font-size: 0.72rem;
+  }
+
+  .mobile-sim-device {
+    max-width: 100%;
+  }
+
+  .footnote-text {
+    display: none;
+  }
+
+  .workbench-footnote {
+    justify-content: flex-end;
+    padding: 0.42rem 0.75rem;
   }
 }
 

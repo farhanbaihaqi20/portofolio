@@ -91,12 +91,23 @@ export function ProjectWorkbenchModal({
     >
       <div className="modal-shell">
         <div className="modal-header">
-          <div className="modal-title-row">
-            <span className="project-code font-mono">{project.code}</span>
-            <h3 id="workbench-title" className="modal-title">
-              {project.title}
-            </h3>
-            <span className="tag">{project.status}</span>
+          <div className="modal-top-bar">
+            <div className="modal-title-row">
+              <span className="project-code font-mono">{project.code}</span>
+              <h3 id="workbench-title" className="modal-title">
+                {project.title}
+              </h3>
+              <span className="tag modal-status-tag">{project.status}</span>
+            </div>
+
+            <button
+              type="button"
+              className="util-btn modal-close-mobile"
+              onClick={onClose}
+              aria-label="Close workbench"
+            >
+              <X size={14} strokeWidth={1.75} />
+            </button>
           </div>
 
           <div className="modal-controls">
@@ -198,7 +209,7 @@ export function ProjectWorkbenchModal({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="util-btn"
+                className="util-btn modal-ext-link"
                 title="Open live website in new tab"
               >
                 <span>Live</span>
@@ -210,7 +221,7 @@ export function ProjectWorkbenchModal({
               href={project.repoUrl}
               target="_blank"
               rel="noreferrer"
-              className="util-btn"
+              className="util-btn modal-ext-link"
               title="Open GitHub repository"
             >
               <Code2 size={13} strokeWidth={1.75} />
@@ -219,7 +230,7 @@ export function ProjectWorkbenchModal({
 
             <button
               type="button"
-              className="util-btn"
+              className="util-btn modal-close-desktop"
               onClick={onClose}
               aria-label="Close workbench"
             >
@@ -419,7 +430,7 @@ export function ProjectWorkbenchModal({
               </div>
 
               <div className="workbench-footnote">
-                <span>
+                <span className="footnote-text">
                   {project.embedNote ??
                     'Production host enforces anti-clickjacking headers (X-Frame-Options: DENY). Launch the live app window to interact directly.'}
                 </span>

@@ -134,8 +134,9 @@ export function ProjectsSection({ onInspectProject }: ProjectsSectionProps) {
             return (
               <Reveal key={project.id} delay={Math.min(index * 50, 160)}>
                 <article
-                  className={`project-row surface-sheen${project.flagship ? ' is-flagship' : ''}`}
+                  className={`project-row surface-sheen is-clickable${project.flagship ? ' is-flagship' : ''}`}
                   onMouseMove={trackPointer}
+                  onClick={() => onInspectProject(project, hasPreview ? 'live' : 'spec')}
                 >
                   <div className="project-info">
                     <div>
@@ -163,7 +164,7 @@ export function ProjectsSection({ onInspectProject }: ProjectsSectionProps) {
                       </div>
                     </div>
 
-                    <div className="project-actions">
+                    <div className="project-actions" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         className="btn-primary btn-sm"
@@ -232,6 +233,7 @@ export function ProjectsSection({ onInspectProject }: ProjectsSectionProps) {
                           className="card-vp-toggle"
                           role="group"
                           aria-label={`Switch ${project.title} preview aspect`}
+                          onClick={(e) => e.stopPropagation()}
                         >
                           <button
                             type="button"
@@ -258,7 +260,10 @@ export function ProjectsSection({ onInspectProject }: ProjectsSectionProps) {
                     <button
                       type="button"
                       className="project-shot-btn"
-                      onClick={() => onInspectProject(project, hasPreview ? 'live' : 'spec')}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onInspectProject(project, hasPreview ? 'live' : 'spec');
+                      }}
                       aria-label={`Inspect ${project.title} in workbench`}
                     >
                       <div key={activeView} className="view-swap">

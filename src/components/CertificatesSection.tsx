@@ -107,11 +107,18 @@ export function CertificatesSection({ onInspectCertificate }: CertificatesSectio
                   const previewImage = cert.thumbnail || (!isPdf ? cert.file : undefined);
 
                   return (
-                    <article key={cert.id} className="cert-card">
+                    <article
+                      key={cert.id}
+                      className="cert-card is-clickable"
+                      onClick={() => onInspectCertificate(index, filtered)}
+                    >
                       <button
                         type="button"
                         className="cert-mat"
-                        onClick={() => onInspectCertificate(index, filtered)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onInspectCertificate(index, filtered);
+                        }}
                         aria-label={`Inspect certificate: ${cert.title}`}
                       >
                         <div className="cert-frame">
@@ -139,7 +146,7 @@ export function CertificatesSection({ onInspectCertificate }: CertificatesSectio
                         <p className="cert-issuer">{cert.issuer}</p>
 
                         {cert.credentialId && (
-                          <div className="cert-id-bar">
+                          <div className="cert-id-bar" onClick={(e) => e.stopPropagation()}>
                             <span className="cert-id-text" title={cert.credentialId}>
                               ID: {cert.credentialId}
                             </span>
@@ -159,7 +166,7 @@ export function CertificatesSection({ onInspectCertificate }: CertificatesSectio
                           </div>
                         )}
 
-                        <div className="cert-card-footer">
+                        <div className="cert-card-footer" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
                             className="btn-secondary btn-sm"
