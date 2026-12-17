@@ -333,10 +333,10 @@ export function ProjectWorkbenchModal({
                         <span>{displayHost}</span>
                         <span>390px PWA</span>
                       </div>
-                      <div className="sim-device-screen">
+                      <div key={activeScreenIdx} className="sim-device-screen view-swap">
                         <img
                           src={project.gallery[activeScreenIdx]?.src}
-                          alt={`${project.title} — ${project.gallery[activeScreenIdx]?.label}`}
+                          alt={`${project.title}, ${project.gallery[activeScreenIdx]?.label}`}
                         />
                       </div>
                     </div>
@@ -446,7 +446,7 @@ export function ProjectWorkbenchModal({
                     <div className="case-gallery-grid">
                       {project.gallery.map((screen) => (
                         <figure key={screen.src} className="phone-shot">
-                          <img src={screen.src} alt={`${project.title} — ${screen.label}`} />
+                          <img src={screen.src} alt={`${project.title}, ${screen.label}`} />
                           <figcaption>{screen.label}</figcaption>
                         </figure>
                       ))}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { profile } from '../content/profile';
 import type { ThemeMode } from '../hooks/useTheme';
+import { Reveal } from './Reveal';
 
 interface ContactFooterProps {
   theme: ThemeMode;
@@ -59,74 +60,78 @@ export function ContactFooter({ theme }: ContactFooterProps) {
     <>
       <section id="contact" className="contact-section">
         <div className="container">
-          <header className="section-header">
-            <span className="section-index" aria-hidden="true">
-              05
-            </span>
-            <div className="section-title-group">
-              <span className="section-kicker">Direct Channels</span>
-              <h2 className="section-title">Contact &amp; Correspondence</h2>
-            </div>
-            <div className="section-meta">SEMARANG · UTC+7 (WIB)</div>
-          </header>
-
-          <div className="dispatch-sheet">
-            <div className="dispatch-primary">
-              <div className="dispatch-info">
-                <div className="dispatch-status">
-                  <span className="status-dot" aria-hidden="true" />
-                  <span>{profile.availability}</span>
-                </div>
-                <h3 className="dispatch-title">Direct Email Dispatch</h3>
-                <p className="dispatch-note">
-                  Fastest channel for internship offers, technical collaborations, or inquiries
-                  regarding any project and credential listed in this dossier.
-                </p>
+          <Reveal>
+            <header className="section-header">
+              <span className="section-index" aria-hidden="true">
+                05
+              </span>
+              <div className="section-title-group">
+                <span className="section-kicker">Direct Channels</span>
+                <h2 className="section-title">Get in Touch</h2>
               </div>
+              <div className="section-meta">SEMARANG · UTC+7 (WIB)</div>
+            </header>
+          </Reveal>
 
-              <div className="dispatch-email-box">
-                <div className="dispatch-email-label">PRIMARY ADDRESS</div>
-                <a href={`mailto:${profile.email}`} className="dispatch-email-addr">
-                  {profile.email}
-                </a>
-                <div className="dispatch-email-actions">
-                  <button type="button" className="btn-primary btn-sm" onClick={handleCopyEmail}>
-                    {copiedEmail ? (
-                      <Check size={13} strokeWidth={2} />
-                    ) : (
-                      <Copy size={13} strokeWidth={1.75} />
-                    )}
-                    <span>{copiedEmail ? 'Address Copied' : 'Copy Address'}</span>
-                  </button>
-                  <a href={`mailto:${profile.email}`} className="btn-secondary btn-sm">
-                    <Mail size={13} strokeWidth={1.75} />
-                    <span>Compose Mail</span>
-                    <ArrowUpRight size={13} strokeWidth={1.75} />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className="channel-grid">
-              {channels.map((ch) => (
-                <a
-                  key={ch.code}
-                  href={ch.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="channel-tile"
-                >
-                  <div className="channel-tile-top">
-                    <span className="channel-code">{ch.code}</span>
-                    <ArrowUpRight size={15} strokeWidth={1.75} className="channel-arrow" />
+          <Reveal delay={60}>
+            <div className="dispatch-sheet">
+              <div className="dispatch-primary">
+                <div className="dispatch-info">
+                  <div className="dispatch-status">
+                    <span className="status-dot" aria-hidden="true" />
+                    <span>{profile.availability}</span>
                   </div>
-                  <div className="channel-name">{ch.name}</div>
-                  <div className="channel-handle">{ch.handle}</div>
-                  <p className="channel-note">{ch.note}</p>
-                </a>
-              ))}
+                  <h3 className="dispatch-title">Direct Email</h3>
+                  <p className="dispatch-note">
+                    Best way to reach me about internships, web or security collaborations, or
+                    anything shown on this site.
+                  </p>
+                </div>
+
+                <div className="dispatch-email-box">
+                  <div className="dispatch-email-label">EMAIL ADDRESS</div>
+                  <a href={`mailto:${profile.email}`} className="dispatch-email-addr">
+                    {profile.email}
+                  </a>
+                  <div className="dispatch-email-actions">
+                    <button type="button" className="btn-primary btn-sm" onClick={handleCopyEmail}>
+                      {copiedEmail ? (
+                        <Check size={13} strokeWidth={2} />
+                      ) : (
+                        <Copy size={13} strokeWidth={1.75} />
+                      )}
+                      <span>{copiedEmail ? 'Address Copied' : 'Copy Address'}</span>
+                    </button>
+                    <a href={`mailto:${profile.email}`} className="btn-secondary btn-sm">
+                      <Mail size={13} strokeWidth={1.75} />
+                      <span>Send Email</span>
+                      <ArrowUpRight size={13} strokeWidth={1.75} />
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div className="channel-grid">
+                {channels.map((ch) => (
+                  <a
+                    key={ch.code}
+                    href={ch.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="channel-tile"
+                  >
+                    <div className="channel-tile-top">
+                      <span className="channel-code">{ch.code}</span>
+                      <ArrowUpRight size={15} strokeWidth={1.75} className="channel-arrow" />
+                    </div>
+                    <div className="channel-name">{ch.name}</div>
+                    <div className="channel-handle">{ch.handle}</div>
+                    <p className="channel-note">{ch.note}</p>
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -135,9 +140,7 @@ export function ContactFooter({ theme }: ContactFooterProps) {
           <span>
             © {new Date().getFullYear()} {profile.name} · {profile.university}
           </span>
-          <span>
-            Surface: {theme === 'paper' ? 'Daylight Paper' : 'Matte Charcoal'} · Static Build
-          </span>
+          <span>Theme: {theme === 'paper' ? 'Daylight Paper' : 'Matte Charcoal'}</span>
           <a href="#top" className="btn-ghost btn-sm" style={{ padding: '0.25rem 0.5rem' }}>
             <ArrowUp size={13} strokeWidth={1.75} />
             <span>Top</span>

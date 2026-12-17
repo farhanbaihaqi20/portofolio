@@ -1,7 +1,8 @@
 import { Command, Moon, Sun } from 'lucide-react';
 import { profile } from '../content/profile';
-import type { ThemeMode } from '../hooks/useTheme';
 import { useLiveClock } from '../hooks/useLiveClock';
+import { useScrollProgress } from '../hooks/useScrollProgress';
+import type { ThemeMode } from '../hooks/useTheme';
 
 interface TopBarProps {
   activeSection: string;
@@ -20,11 +21,12 @@ const NAV_ITEMS = [
 
 export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: TopBarProps) {
   const clock = useLiveClock(profile.timezone);
+  const progress = useScrollProgress();
 
   return (
     <header className="topbar">
       <div className="container topbar-inner">
-        <a href="#top" className="brand-mark" aria-label={`${profile.name} — Back to top`}>
+        <a href="#top" className="brand-mark" aria-label={`${profile.name}, back to top`}>
           <span className="brand-monogram" aria-hidden="true">
             {profile.monogram}
           </span>
@@ -52,12 +54,14 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: T
 
           <button
             type="button"
-            className="util-btn"
+            className="util-btn theme-btn"
             onClick={onToggleTheme}
             aria-label={`Switch to ${theme === 'paper' ? 'Charcoal' : 'Paper'} theme`}
             title={`Switch to ${theme === 'paper' ? 'Matte Charcoal' : 'Daylight Paper'}`}
           >
-            {theme === 'paper' ? <Moon size={13} strokeWidth={1.75} /> : <Sun size={13} strokeWidth={1.75} />}
+            <span className="theme-icon-spin" key={theme}>
+              {theme === 'paper' ? <Moon size={13} strokeWidth={1.75} /> : <Sun size={13} strokeWidth={1.75} />}
+            </span>
             <span>{theme === 'paper' ? 'Charcoal' : 'Paper'}</span>
           </button>
 
@@ -72,6 +76,13 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: T
             <span className="kbd-hint">Ctrl+K</span>
           </button>
         </div>
+      </div>
+
+      <div className="scroll-progress-track" aria-hidden="true">
+        <div
+          className="scroll-progress-bar"
+          style={{ transform: `scaleX(${progress})` }}
+        />
       </div>
     </header>
   );

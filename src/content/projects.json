@@ -4,10 +4,10 @@
     "code": "PRJ-01",
     "title": "MyKuliahLife",
     "date": "2026-12-17",
-    "role": "Solo Full-Stack Engineer · Flagship Product",
+    "role": "Solo Full-Stack Developer · Flagship",
     "status": "Active Development",
     "flagship": true,
-    "summary": "All-in-one installable student-life Progressive Web App unifying multi-wallet personal finance, multi-semester academic & GPA tracking, vehicle fuel/service logs, Digital KTM, and the SehatKu wellness suite—usable offline in Guest Mode or cloud-synced via Supabase.",
+    "summary": "Installable student-life PWA for managing personal finances, class schedules, GPA, vehicle logs, Digital KTM, and daily wellness. Works offline in Guest Mode or syncs across devices with Supabase.",
     "stack": ["React 18", "Vite", "JavaScript", "Supabase", "PostgreSQL RLS", "PWA", "Vercel"],
     "screenshot": "/projects/mykuliahlife-desktop.png",
     "gallery": [
@@ -19,18 +19,18 @@
     "liveUrl": "https://mykuliahlife.web.id",
     "repoUrl": "https://github.com/farhanbaihaqi20/MyKuliahLife",
     "embedMode": "interactive-preview",
-    "embedNote": "Production host enforces strict anti-clickjacking headers (CSP frame-ancestors 'none' & X-Frame-Options: DENY). Switch between Desktop & Mobile previews above or launch the live app window.",
+    "embedNote": "Live host enforces X-Frame-Options: DENY and CSP frame-ancestors 'none'. Switch between Desktop and Mobile previews above or open the live app window.",
     "defaultViewport": "desktop",
     "caseStudy": {
-      "problem": "University students scatter daily essentials across separate apps and spreadsheets—expense trackers, class schedules, GPA sheets, debt notes, vehicle fuel logs, and personal health reminders—creating daily friction.",
-      "solution": "Architected and continuously iterated an installable React 18 + Vite PWA backed by Supabase PostgreSQL & Auth (Apache 2.0) with instant offline Guest Mode, Row Level Security hardening, and modular workspaces tailored for Indonesian student life.",
+      "problem": "Most students split daily routines across separate apps and spreadsheets for expenses, class schedules, GPA calculations, debts, fuel logs, and personal health notes.",
+      "solution": "Built an installable React 18 + Vite PWA backed by Supabase PostgreSQL and Auth (Apache 2.0), supporting both offline Guest Mode and cloud sync with Row Level Security policies.",
       "highlights": [
-        "Finance suite: multi-wallet tracking (banks, e-wallets, cash), flexible budget cycles with burn-rate indicators, bills, savings targets, and spending analytics",
-        "Academic suite: multi-semester (1–8) course archive, Smart Attendance tolerance calculator before finals, task checklists, and real-time IPS/GPA simulator",
-        "Utility & SehatKu wellness: debt ledger, fuel efficiency (km/L), motorcycle oil/service reminders, Digital KTM, hydration, sleep, mood check-in, and breathing reset",
-        "Audited for anonymous access safety and Supabase Row Level Security (RLS) policies in production since 2025"
+        "Finance module: multi-wallet tracking (banks, e-wallets, cash), flexible budget cycles with burn-rate tracking, bills, savings targets, and spending analytics",
+        "Academic module: multi-semester (1-8) course archive, Smart Attendance tolerance checker before finals, task checklists, and real-time IPS/GPA simulator",
+        "Extra & SehatKu: debt ledger, fuel efficiency (km/L), motorcycle service reminders, Digital KTM, hydration, sleep, mood check-in, and breathing reset",
+        "Audited for anonymous access safety and Supabase Row Level Security (RLS) in production since 2025"
       ],
-      "teamNote": "Designed, engineered, security-hardened, and maintained end-to-end as my primary long-term personal product."
+      "teamNote": "Designed, built, security-audited, and maintained solo as my main long-term project."
     }
   },
   {
@@ -40,24 +40,24 @@
     "date": "2026-12-17",
     "role": "Developer · TECHCOMFEST 2027 Team",
     "status": "Live",
-    "summary": "Wellbeing-aware productivity web platform for university students that connects voluntary daily check-ins and real availability with a transparent rule-based schedule recommendation engine, focus timer, weekly insights, and Resource Center.",
+    "summary": "Student productivity web app that pairs voluntary daily check-ins and real free time with a rule-based schedule engine, focus timer, weekly insights, and Resource Center.",
     "stack": ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL RLS", "Vercel"],
     "screenshot": "/projects/mindspace.png",
     "liveUrl": "https://mindspace-one-sage.vercel.app",
     "repoUrl": "https://github.com/farhanbaihaqi20/mindspace",
     "embedMode": "interactive-preview",
-    "embedNote": "Production host enforces X-Frame-Options: DENY for security hardening. Inspect the architecture below or launch the live deployment window.",
+    "embedNote": "Live host enforces X-Frame-Options: DENY. Inspect the desktop capture above or launch the live deployment window.",
     "defaultViewport": "desktop",
     "caseStudy": {
-      "problem": "Students rarely lack task lists—they lack sustainable schedules that respect actual free time, daily energy, stress, and recovery windows across classes and campus organizations.",
-      "solution": "Built a Next.js App Router + TypeScript application backed by Supabase with voluntary daily check-ins, explicit availability blocks, a deterministic rule-based recommendation engine showing placement rationale and capacity warnings, explicit draft accept/reject controls, a server-timestamped focus timer, weekly insights, and auth-isolated Resource Center.",
+      "problem": "Juggling classes, campus organizations, and deadlines often produces overloaded task lists that ignore real available hours, daily energy, and rest.",
+      "solution": "Built a Next.js App Router and TypeScript app backed by Supabase with optional daily check-ins, explicit availability blocks, a deterministic rule-based schedule recommender with placement rationale and overload warnings, explicit draft accept/reject controls, a server-timestamped focus timer, weekly insights, and an auth-gated Resource Center.",
       "highlights": [
-        "Deterministic rule-based scheduling engine with transparent placement rationale and overload feasibility warnings",
-        "Strict plan state machine: generated drafts stay isolated until explicitly accepted; rejecting never mutates active plans",
-        "End-to-end Supabase Row Level Security isolation with privacy controls and account deletion support",
-        "Built for TECHCOMFEST 2027 (Smart Lifestyle & Digital Wellbeing); slices S0–S14 shipped and deployed live on Vercel"
+        "Rule-based scheduling engine showing clear placement reasons and capacity warnings when tasks exceed available hours",
+        "Strict plan state flow: generated drafts stay separate until accepted, and rejecting a draft never alters active plans",
+        "Per-account Supabase Row Level Security isolation with consent controls and permanent account deletion",
+        "Built for TECHCOMFEST 2027 (Smart Lifestyle & Digital Wellbeing), with feature slices S0-S14 live on Vercel"
       ],
-      "teamNote": "Developed all application engineering slices while teammates led product requirements (PRD) and Figma visual design."
+      "teamNote": "Handled application engineering while teammates led the PRD and Figma design."
     }
   },
   {
@@ -67,24 +67,24 @@
     "date": "2026-12-17",
     "role": "Developer · Campus Team Project",
     "status": "Live",
-    "summary": "Campus lost-and-found platform for Universitas Negeri Semarang combining a searchable public catalogue, database-protected Blind Test ownership verification, dual-party Digital BAST handover records, real-time private chat, and on-campus Runner delivery.",
+    "summary": "Campus lost-and-found web app for Universitas Negeri Semarang with a public item catalogue, database-protected Blind Test verification, dual-party Digital BAST handover records, real-time chat, and Campus Runner delivery.",
     "stack": ["React 18", "Vite", "Supabase Realtime", "PostgreSQL RLS", "Cloudinary", "Vercel"],
     "screenshot": "/projects/lostfound-desktop.png",
     "liveUrl": "https://www.unicelostandfound.biz.id/",
     "repoUrl": "https://github.com/farhanbaihaqi20/lostandfound",
     "embedMode": "interactive-preview",
-    "embedNote": "Production host enforces X-Frame-Options: DENY for security hardening. Inspect the preview & architecture below or launch the live app window.",
+    "embedNote": "Live host enforces X-Frame-Options: DENY. Inspect the desktop capture above or launch the live app window.",
     "defaultViewport": "desktop",
     "caseStudy": {
-      "problem": "Lost items on campus were scattered across chat groups and social media stories, making items hard to search and legitimate ownership difficult to verify safely.",
-      "solution": "Built a React + Supabase platform with UNNES building/room indexing, unique #LF-UNNES report codes, private Blind Test verification protected at the database level, censored found-item photos, dual-party digital handover forms (BAST), real-time chat, and a Campus Runner delivery flow.",
+      "problem": "Lost items on campus usually get buried in WhatsApp groups or social media stories, making them hard to search and difficult to verify safely during claims.",
+      "solution": "Built a React and Supabase platform with UNNES building and room indexing, unique #LF-UNNES report codes, private Blind Test verification protected at the database level, censored found-item photos, dual-party Digital BAST handover forms, real-time chat, and on-campus Runner delivery.",
       "highlights": [
-        "Blind Test ownership verification keeping finder-defined secret item details protected via Supabase RLS",
-        "Dual-party Digital BAST (Berita Acara Serah Terima) requiring sign-off from both owner and finder to close cases",
-        "Real-time private match chat (Supabase Realtime), client-side image compression before Cloudinary upload, and Campus Runner delivery",
-        "Hardened HTTP security headers via Vercel configuration and UNNES student email authentication"
+        "Blind Test verification keeping secret item details protected via Supabase RLS until matched",
+        "Dual-party Digital BAST (Berita Acara Serah Terima) requiring sign-off from both owner and finder",
+        "Real-time private chat via Supabase Realtime, client-side image compression before Cloudinary upload, and Campus Runner delivery",
+        "Production HTTP security headers via Vercel config and UNNES student email sign-in"
       ],
-      "teamNote": "Built collaboratively as an active campus utility for Universitas Negeri Semarang."
+      "teamNote": "Built collaboratively as an active campus service for Universitas Negeri Semarang."
     }
   },
   {
@@ -94,22 +94,22 @@
     "date": "2026-11-26",
     "role": "Developer · Group 1 (Discrete Mathematics)",
     "status": "Live",
-    "summary": "Python + Streamlit clinical classification app comparing Decision Tree and Random Forest models on the Pima Indians Diabetes dataset (768 records, 6-feature & 8-feature modes), featuring side-by-side predictions, decision path inspection, and full evaluation metrics.",
+    "summary": "Python and Streamlit web app comparing Decision Tree and Random Forest models on the Pima Indians Diabetes dataset (768 records, 6-feature and 8-feature modes), with side-by-side predictions, tree decision paths, and evaluation charts.",
     "stack": ["Python", "scikit-learn", "Streamlit", "Decision Tree", "Random Forest"],
     "screenshot": "/projects/diabetes-desktop.png",
     "liveUrl": "https://prediksi-diabetes-kelompok1.streamlit.app/",
     "repoUrl": "https://github.com/farhanbaihaqi20/Prediksi-Diabetes",
     "embedMode": "iframe",
     "embedUrl": "https://prediksi-diabetes-kelompok1.streamlit.app/?embed=true",
-    "embedNote": "Live interactive Streamlit deployment. Cold starts may take a few seconds if the app has been idle.",
+    "embedNote": "Live Streamlit app. Cold starts can take a few seconds if the app has been idle.",
     "defaultViewport": "desktop",
     "caseStudy": {
-      "problem": "The Pima Indians Diabetes dataset contains imbalanced classes (35% positive) and physiological zero values representing missing measurements, requiring proper preprocessing and transparent model comparison rather than raw accuracy alone.",
-      "solution": "Engineered a structured Python + Streamlit web application with modular preprocessing, train/test evaluation, side-by-side Decision Tree vs Random Forest inference showing predicted probabilities and tree decision paths, and dedicated evaluation visualizations.",
+      "problem": "The Pima Indians Diabetes dataset has imbalanced classes (35% positive) and zero values representing missing clinical tests, so raw accuracy alone is misleading without proper preprocessing and model comparison.",
+      "solution": "Built a modular Python and Streamlit app with data preprocessing, train/test evaluation, side-by-side Decision Tree vs Random Forest predictions showing probabilities and decision paths, and full evaluation tabs.",
       "highlights": [
-        "Handled zero-as-missing clinical measurements across 8 features (Glucose, BMI, Insulin, Age, etc.) without synthetic fabrication",
-        "Achieved 79.87% test accuracy in final evaluation with confusion matrix, precision, recall, and F1-score analysis",
-        "Side-by-side prediction interface exposing probability scores and interpretable Decision Tree reasoning paths"
+        "Handled zero-as-missing clinical measurements across 8 features (Glucose, BMI, Insulin, Age, etc.) using real data only",
+        "Reached 79.87% test accuracy in final evaluation with confusion matrix, precision, recall, and F1-score breakdowns",
+        "Side-by-side prediction view showing probability outputs and readable Decision Tree paths"
       ],
       "teamNote": "Discrete Mathematics final project (Semester 3, Lecturer: Dr. Alamsyah, S.Si., M.Kom.), Group 1: Farhan Baihaqi (architecture, pipeline, integration), M. Tamma Aqlika, Irfan Ariama, and M. Rais Al Mubarak."
     }
@@ -121,22 +121,22 @@
     "date": "2026-06-19",
     "role": "Developer · Group 7 (Linear Algebra)",
     "status": "Live",
-    "summary": "Interactive Streamlit computer-vision app applying Principal Component Analysis (eigenfaces) to compress facial images and compute pairwise similarity scores between two uploaded photos.",
+    "summary": "Streamlit computer-vision app using Principal Component Analysis (eigenfaces) to compress facial images and measure visual similarity between two uploaded photos.",
     "stack": ["Python", "Streamlit", "PCA / Eigenfaces", "OpenCV"],
     "screenshot": "/projects/pca-desktop.png",
     "liveUrl": "https://project-akhir-kelompok-7.streamlit.app/",
     "repoUrl": "https://github.com/farhanbaihaqi20/PROJECT-AKHIR-KELOMPOK-7",
     "embedMode": "iframe",
     "embedUrl": "https://project-akhir-kelompok-7.streamlit.app/?embed=true",
-    "embedNote": "Live interactive Streamlit deployment. Cold starts may take a few seconds to wake up.",
+    "embedNote": "Live Streamlit app. Cold starts can take a few seconds if the app has been idle.",
     "defaultViewport": "desktop",
     "caseStudy": {
-      "problem": "Linear algebra concepts such as Principal Component Analysis are abstract on paper; our team built an interactive tool demonstrating dimensionality reduction and vector distance on real facial images.",
-      "solution": "Built a Python + Streamlit app using OpenCV Haar Cascade face detection to crop and normalize faces to 200x200 grayscale matrices, projecting them via PCA eigenfaces for both visual compression and pairwise similarity scoring with downloadable reports.",
+      "problem": "Linear algebra topics like Principal Component Analysis can feel abstract on paper, so we wanted a working app showing how PCA works on real image matrices.",
+      "solution": "Built a Python and Streamlit app using OpenCV Haar Cascade face detection to crop and resize faces to 200x200 grayscale, then applying PCA eigenfaces for compression, similarity scoring, and downloadable reports.",
       "highlights": [
-        "Automated face detection via OpenCV Haar Cascade standardized to 200x200 grayscale before matrix projection",
-        "Dual PCA pipeline performing eigenface image reconstruction and pairwise similarity classification",
-        "Deployed publicly on Streamlit Cloud with downloadable comparison reports"
+        "Automatic face detection with OpenCV Haar Cascade standardized to 200x200 grayscale before matrix projection",
+        "Dual PCA pipeline handling both eigenface image compression and pairwise similarity scoring",
+        "Deployed live on Streamlit Cloud with downloadable comparison reports"
       ],
       "teamNote": "Linear Algebra final project (Lecturer: Dr. Alamsyah, S.Si., M.Kom.), Group 7 Rombel 1: Farhan Baihaqi, Daniel Kristiawan, A. Fakhruddin Ar Rozi, and Abu Aqila Bani M."
     }

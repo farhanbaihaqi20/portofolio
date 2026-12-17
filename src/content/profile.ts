@@ -4,10 +4,10 @@ export const profile: ProfileData = {
   name: 'Farhan Baihaqi',
   monogram: 'FB',
   handle: 'farhanbaihaqi20',
-  headlinePrimary: 'Production web engineering &',
-  headlineAccent: 'defensive security fundamentals.',
+  headlinePrimary: 'Web apps in production &',
+  headlineAccent: 'practical security fundamentals.',
   subheadline:
-    'Computer Science student at Universitas Negeri Semarang building live web applications with React, Next.js, and Supabase, with a growing focus on cyber security, computer networking, and HCI research.',
+    'Computer Science student at Universitas Negeri Semarang building live web applications with React, Next.js, and Supabase, while studying cyber security, computer networking, and HCI.',
   location: 'Semarang, Indonesia',
   timezone: 'Asia/Jakarta',
   university: 'Universitas Negeri Semarang (UNNES)',
@@ -18,15 +18,15 @@ export const profile: ProfileData = {
   photo: '/photo.jpeg',
   cvUrl: '',
   nowSummary:
-    'Evolving MyKuliahLife PWA, developing MindSpace for TECHCOMFEST 2027, maintaining UNNES Lost & Found, and practicing defensive cyber security through CTF challenges and Linux log analysis.',
+    'Working on MyKuliahLife PWA, building MindSpace for TECHCOMFEST 2027, keeping UNNES Lost & Found running, and practicing cyber security through CTF labs and Linux log analysis.',
   bio: [
-    'I am a Computer Science student at Universitas Negeri Semarang who builds web applications for real student and campus workflows. My flagship project, MyKuliahLife, is an installable Progressive Web App combining multi-wallet finance, multi-semester academic tracking, vehicle maintenance, and wellness tools in one workspace—alongside MindSpace (Next.js, TypeScript, Supabase) for TECHCOMFEST 2027 and UNNES Lost & Found with Blind Test ownership verification.',
-    'Beyond web engineering, I focus on cyber security, computer networking, and human-computer interaction. As a Junior IT Security intern in DevXperience 2026 at Codelines UNNES, I worked on XSS, SQL injection, and IDOR labs, earning an individual Certificate of Excellence and the team Best Project Award in Cyber Security. I also reached the semifinals of the STACK 2026 Hackathon (GDGoC ITB) with TUNAS and co-authored an HCI research manuscript evaluating user affect with the PANAS instrument.',
+    'I am a Computer Science student at Universitas Negeri Semarang who builds web applications for everyday student and campus needs. My main project is MyKuliahLife, an installable Progressive Web App for personal finance, class schedules, GPA tracking, vehicle maintenance, and daily wellness. I also helped build MindSpace with Next.js, TypeScript, and Supabase for TECHCOMFEST 2027, and UNNES Lost & Found with Blind Test ownership verification and Campus Runner delivery.',
+    'Outside web development, I spend time on cyber security, computer networking, and HCI research. During my Junior IT Security internship at DevXperience 2026 (Codelines UNNES), I worked on XSS, SQL injection, and IDOR labs, received an individual Certificate of Excellence, and won the team Best Project Award in Cyber Security. I also reached the semifinals of the STACK 2026 Hackathon (GDGoC ITB) with TUNAS and co-authored an HCI research manuscript using the PANAS instrument.',
   ],
   honors: [
-    'Certificate of Excellence & Team Best Project Award — DEVX 2026 Cyber Security',
-    'Semifinalist — STACK 2026 Hackathon (GDGoC ITB · TUNAS)',
-    'Co-author — HCI Affective Evaluation Manuscript (PANAS Study, N = 50)',
+    'DEVX 2026: Certificate of Excellence & Team Best Project Award (Cyber Security)',
+    'STACK 2026 Hackathon (GDGoC ITB): Semifinalist with TUNAS',
+    'HCI Research: Co-author on PANAS affective evaluation study (N = 50)',
   ],
   socials: {
     github: 'https://github.com/farhanbaihaqi20',
@@ -56,7 +56,7 @@ export const profile: ProfileData = {
       id: 'web-stack',
       code: '02',
       title: 'Web & Data Stack',
-      subtitle: 'Production frontend, auth, RLS & relational databases',
+      subtitle: 'Frontend engineering, auth, RLS & relational databases',
       items: [
         { name: 'React', primary: true },
         { name: 'Next.js (App Router)', primary: true },
@@ -73,7 +73,7 @@ export const profile: ProfileData = {
       id: 'security-net',
       code: '03',
       title: 'Security & Networking',
-      subtitle: 'Defensive web labs, log analysis & router configuration',
+      subtitle: 'Web vulnerability labs, log analysis & router setup',
       items: [
         { name: 'Linux / WSL', primary: true },
         { name: 'Web Security (XSS, SQLi, IDOR)', primary: true },
@@ -89,7 +89,7 @@ export const profile: ProfileData = {
       id: 'ml-hci',
       code: '04',
       title: 'ML, HCI & Research',
-      subtitle: 'Applied classification, computer vision & UX studies',
+      subtitle: 'Classification models, computer vision & UX evaluation',
       items: [
         { name: 'scikit-learn (Decision Tree, RF)', primary: true },
         { name: 'Streamlit', primary: true },

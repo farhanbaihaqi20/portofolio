@@ -1,19 +1,19 @@
 [
   {
     "id": "action-ai-literacy-2026",
-    "title": "AI Essentials — Action AI Startup University",
+    "title": "AI Essentials: Action AI Startup University",
     "issuer": "UD IMPACT",
     "issuedAt": "2026-11-25",
     "category": "AI",
     "credentialId": "UDI-202611-aej8t2",
     "file": "/certificates/action-ai.webp",
     "note": "Stage 1 Certified · Completed LMS Track (77 / 77 modules) · Issued for UNNES",
-    "summary": "Certificate of Completion for the Action AI Startup University: AI Essentials literacy program, completing all 77 of 77 LMS modules and earning Stage 1 Certification.",
+    "summary": "Certificate of Completion for the Action AI Startup University: AI Essentials literacy program, finishing all 77 of 77 LMS modules and earning Stage 1 Certification.",
     "skills": ["AI Literacy", "Generative AI", "Digital Productivity"]
   },
   {
     "id": "google-gemini-student-2026",
-    "title": "Gemini Certified Student — University",
+    "title": "Gemini Certified Student (University)",
     "issuer": "Google for Education",
     "issuedAt": "2026-11-24",
     "validUntil": "2029-11-24",
@@ -21,7 +21,7 @@
     "verifyUrl": "https://edu.google.accredible.com/a44c7754-a538-4e11-a2da-073e74bf1cc5#acc.95vi37OF",
     "file": "/certificates/google-gemini.webp",
     "note": "Official Google for Education university certification (valid 3 years)",
-    "summary": "Official Google for Education certification validating foundational competencies in applying Google Gemini AI responsibly across university and technical workflows.",
+    "summary": "Google for Education certification verifying foundational skills in using Google Gemini across academic and technical work.",
     "skills": ["Google Gemini", "AI Productivity", "Education Technology"]
   },
   {
@@ -33,19 +33,19 @@
     "credentialId": "B/18705/UN37.1.4/KM.04.02/2026",
     "file": "/certificates/snik.webp",
     "note": "FMIPA UNNES · Theme: Machine Learning & IoT Innovation for SDGs",
-    "summary": "Certificate of Participation for the National Computer Science Seminar 2026 organized by the Faculty of Mathematics and Natural Sciences, Universitas Negeri Semarang.",
+    "summary": "Certificate of Participation for the National Computer Science Seminar 2026 hosted by the Faculty of Mathematics and Natural Sciences, Universitas Negeri Semarang.",
     "skills": ["Machine Learning", "IoT", "Academic Seminar"]
   },
   {
     "id": "devx-2026-codelines",
-    "title": "Certificate of Excellence — DEVX 2026",
+    "title": "Certificate of Excellence, DEVX 2026",
     "issuer": "Codelines UNNES (UKM RIPTEK)",
     "issuedAt": "2026-10-18",
     "category": "Cyber Security",
     "credentialId": "005.232/E.10/RIPTEK/IX/2026",
     "file": "/certificates/devx.webp",
     "note": "Cyber Security Division · Individual Excellence + Team Best Project Award",
-    "summary": "Awarded for outstanding performance and dedicated contributions during the Project-Based Internship Program (Cyber Security Division) at Codelines UNNES, alongside the team Best Project Award in Cyber Security.",
+    "summary": "Awarded for strong performance and active contributions during the Project-Based Internship Program (Cyber Security Division) at Codelines UNNES, alongside the team Best Project Award in Cyber Security.",
     "skills": ["Web Security", "XSS", "SQL Injection", "IDOR", "Threat Hunting"]
   }
 ]

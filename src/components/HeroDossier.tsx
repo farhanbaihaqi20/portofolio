@@ -45,14 +45,14 @@ export function HeroDossier() {
           </div>
 
           <div className="hero-now reveal reveal-d3">
-            <div className="hero-now-label">Current Focus · Semarang, ID</div>
+            <div className="hero-now-label">Currently · Semarang, ID</div>
             <p>{profile.nowSummary}</p>
           </div>
         </div>
 
-        <aside className="dossier-card reveal reveal-d2" aria-label="Technical dossier summary">
+        <aside className="dossier-card reveal reveal-d2" aria-label="Profile overview">
           <div className="dossier-head">
-            <span>DOSSIER // {profile.handle.toUpperCase()}</span>
+            <span>PROFILE · {profile.handle.toUpperCase()}</span>
             <span>UNNES · CS</span>
           </div>
 
@@ -71,7 +71,7 @@ export function HeroDossier() {
               <dd>{profile.university}</dd>
             </div>
             <div className="dossier-row">
-              <dt>Program</dt>
+              <dt>Standing</dt>
               <dd>{profile.semester}</dd>
             </div>
             <div className="dossier-row">
@@ -85,18 +85,18 @@ export function HeroDossier() {
           </dl>
 
           <div className="dossier-metrics">
-            <div className="dossier-metric">
+            <a href="#projects" className="dossier-metric">
               <span className="dossier-metric-num">{String(projects.length).padStart(2, '0')}</span>
               <span className="dossier-metric-label">Projects</span>
-            </div>
-            <div className="dossier-metric">
+            </a>
+            <a href="#credentials" className="dossier-metric">
               <span className="dossier-metric-num">{String(certificates.length).padStart(2, '0')}</span>
               <span className="dossier-metric-label">Certificates</span>
-            </div>
-            <div className="dossier-metric">
+            </a>
+            <a href="#experience" className="dossier-metric">
               <span className="dossier-metric-num">{String(experience.length).padStart(2, '0')}</span>
               <span className="dossier-metric-label">Milestones</span>
-            </div>
+            </a>
           </div>
         </aside>
       </div>
