@@ -1,0 +1,149 @@
+import { useState } from 'react';
+import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { profile } from '../content/profile';
+import type { ThemeMode } from '../hooks/useTheme';
+
+interface ContactFooterProps {
+  theme: ThemeMode;
+}
+
+export function ContactFooter({ theme }: ContactFooterProps) {
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  const channels = [
+    {
+      code: 'CH-01',
+      name: 'GitHub',
+      handle: `github.com/${profile.handle}`,
+      note: 'Repositories, source code & commit history',
+      href: profile.socials.github,
+    },
+    {
+      code: 'CH-02',
+      name: 'LinkedIn',
+      handle: `in/${profile.handle}`,
+      note: 'Internships, work inquiries & direct messaging',
+      href: profile.socials.linkedin,
+    },
+    ...(profile.socials.orcid
+      ? [
+          {
+            code: 'CH-03',
+            name: 'ORCID',
+            handle: profile.socials.orcidId ?? '',
+            note: 'Academic identity & HCI research record',
+            href: profile.socials.orcid,
+          },
+        ]
+      : []),
+    {
+      code: 'CH-04',
+      name: 'Instagram',
+      handle: profile.socials.instagramHandle,
+      note: 'Campus updates & informal contact',
+      href: profile.socials.instagram,
+    },
+  ];
+
+  return (
+    <>
+      <section id="contact" className="contact-section">
+        <div className="container">
+          <header className="section-header">
+            <span className="section-index" aria-hidden="true">
+              05
+            </span>
+            <div className="section-title-group">
+              <span className="section-kicker">Direct Channels</span>
+              <h2 className="section-title">Contact &amp; Correspondence</h2>
+            </div>
+            <div className="section-meta">SEMARANG · UTC+7 (WIB)</div>
+          </header>
+
+          <div className="dispatch-sheet">
+            <div className="dispatch-primary">
+              <div className="dispatch-info">
+                <div className="dispatch-status">
+                  <span className="status-dot" aria-hidden="true" />
+                  <span>{profile.availability}</span>
+                </div>
+                <h3 className="dispatch-title">Direct Email Dispatch</h3>
+                <p className="dispatch-note">
+                  Fastest channel for internship offers, technical collaborations, or inquiries
+                  regarding any project and credential listed in this dossier.
+                </p>
+              </div>
+
+              <div className="dispatch-email-box">
+                <div className="dispatch-email-label">PRIMARY ADDRESS</div>
+                <a href={`mailto:${profile.email}`} className="dispatch-email-addr">
+                  {profile.email}
+                </a>
+                <div className="dispatch-email-actions">
+                  <button type="button" className="btn-primary btn-sm" onClick={handleCopyEmail}>
+                    {copiedEmail ? (
+                      <Check size={13} strokeWidth={2} />
+                    ) : (
+                      <Copy size={13} strokeWidth={1.75} />
+                    )}
+                    <span>{copiedEmail ? 'Address Copied' : 'Copy Address'}</span>
+                  </button>
+                  <a href={`mailto:${profile.email}`} className="btn-secondary btn-sm">
+                    <Mail size={13} strokeWidth={1.75} />
+                    <span>Compose Mail</span>
+                    <ArrowUpRight size={13} strokeWidth={1.75} />
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="channel-grid">
+              {channels.map((ch) => (
+                <a
+                  key={ch.code}
+                  href={ch.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="channel-tile"
+                >
+                  <div className="channel-tile-top">
+                    <span className="channel-code">{ch.code}</span>
+                    <ArrowUpRight size={15} strokeWidth={1.75} className="channel-arrow" />
+                  </div>
+                  <div className="channel-name">{ch.name}</div>
+                  <div className="channel-handle">{ch.handle}</div>
+                  <p className="channel-note">{ch.note}</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="footer">
+        <div className="container footer-inner">
+          <span>
+            © {new Date().getFullYear()} {profile.name} · {profile.university}
+          </span>
+          <span>
+            Surface: {theme === 'paper' ? 'Daylight Paper' : 'Matte Charcoal'} · Static Build
+          </span>
+          <a href="#top" className="btn-ghost btn-sm" style={{ padding: '0.25rem 0.5rem' }}>
+            <ArrowUp size={13} strokeWidth={1.75} />
+            <span>Top</span>
+          </a>
+        </div>
+      </footer>
+    </>
+  );
+}

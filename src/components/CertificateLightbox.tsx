@@ -1,0 +1,240 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import { formatMonthYear } from '../content';
+import type { CertificateItem } from '../content/types';
+
+interface CertificateLightboxProps {
+  items: CertificateItem[];
+  currentIndex: number;
+  onChangeIndex: (nextIndex: number) => void;
+  onClose: () => void;
+}
+
+export function CertificateLightbox({
+  items,
+  currentIndex,
+  onChangeIndex,
+  onClose,
+}: CertificateLightboxProps) {
+  const cert = items[currentIndex];
+  const [zoomed, setZoomed] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const isPdf = cert.file.toLowerCase().endsWith('.pdf');
+  const total = items.length;
+
+  useEffect(() => {
+    setZoomed(false);
+    setCopied(false);
+  }, [currentIndex]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight' && total > 1) {
+        onChangeIndex((currentIndex + 1) % total);
+      }
+      if (e.key === 'ArrowLeft' && total > 1) {
+        onChangeIndex((currentIndex - 1 + total) % total);
+      }
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [currentIndex, total, onChangeIndex, onClose]);
+
+  const handleCopyId = async () => {
+    if (!cert.credentialId) return;
+    try {
+      await navigator.clipboard.writeText(cert.credentialId);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
+  return (
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cert-lightbox-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="modal-shell">
+        <div className="modal-header">
+          <div className="modal-title-row">
+            <span className="project-code font-mono">
+              {String(currentIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            </span>
+            <h3 id="cert-lightbox-title" className="modal-title">
+              {cert.title}
+            </h3>
+          </div>
+
+          <div className="modal-controls">
+            {!isPdf && (
+              <button
+                type="button"
+                className="util-btn"
+                onClick={() => setZoomed((z) => !z)}
+                title={zoomed ? 'Reset zoom' : 'Zoom in'}
+              >
+                {zoomed ? <ZoomOut size={13} strokeWidth={1.75} /> : <ZoomIn size={13} strokeWidth={1.75} />}
+                <span>{zoomed ? '100%' : 'Zoom'}</span>
+              </button>
+            )}
+
+            {total > 1 && (
+              <div className="segmented" aria-label="Navigate certificates">
+                <button
+                  type="button"
+                  className="segmented-btn"
+                  onClick={() => onChangeIndex((currentIndex - 1 + total) % total)}
+                  aria-label="Previous certificate"
+                >
+                  <ChevronLeft size={14} strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  className="segmented-btn"
+                  onClick={() => onChangeIndex((currentIndex + 1) % total)}
+                  aria-label="Next certificate"
+                >
+                  <ChevronRight size={14} strokeWidth={1.75} />
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="util-btn"
+              onClick={onClose}
+              aria-label="Close document inspector"
+            >
+              <X size={14} strokeWidth={1.75} />
+            </button>
+          </div>
+        </div>
+
+        <div className="lightbox-body">
+          <div className="lightbox-viewer">
+            {isPdf ? (
+              <iframe src={cert.file} title={cert.title} />
+            ) : (
+              <img
+                src={cert.file}
+                alt={cert.title}
+                className={zoomed ? 'is-zoomed' : undefined}
+                onClick={() => setZoomed((z) => !z)}
+              />
+            )}
+          </div>
+
+          <aside className="lightbox-meta">
+            <div>
+              <span className="cert-cat font-mono" style={{ fontSize: '0.72rem' }}>
+                {cert.category}
+              </span>
+              <h4 style={{ margin: '0.35rem 0 0.5rem', fontSize: '1.15rem', lineHeight: 1.3 }}>
+                {cert.title}
+              </h4>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
+                {cert.summary}
+              </p>
+            </div>
+
+            <dl>
+              <div className="meta-item">
+                <dt>Issuer</dt>
+                <dd>{cert.issuer}</dd>
+              </div>
+              <div className="meta-item">
+                <dt>Issued</dt>
+                <dd className="font-mono" style={{ fontSize: '0.82rem' }}>
+                  {formatMonthYear(cert.issuedAt)}
+                  {cert.validUntil ? ` · Valid until ${formatMonthYear(cert.validUntil)}` : ''}
+                </dd>
+              </div>
+              {cert.credentialId && (
+                <div className="meta-item">
+                  <dt>Credential ID</dt>
+                  <dd style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                    <span className="font-mono" style={{ fontSize: '0.8rem' }}>
+                      {cert.credentialId}
+                    </span>
+                    <button
+                      type="button"
+                      className="util-btn"
+                      onClick={handleCopyId}
+                      style={{ height: '26px', flexShrink: 0 }}
+                    >
+                      {copied ? <Check size={12} strokeWidth={2} /> : <Copy size={12} strokeWidth={1.75} />}
+                      <span>{copied ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </dd>
+                </div>
+              )}
+              {cert.note && (
+                <div className="meta-item">
+                  <dt>Details</dt>
+                  <dd>{cert.note}</dd>
+                </div>
+              )}
+            </dl>
+
+            {cert.skills && cert.skills.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                {cert.skills.map((skill) => (
+                  <span key={skill} className="tag">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', marginTop: 'auto' }}>
+              {cert.verifyUrl && (
+                <a
+                  href={cert.verifyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-primary btn-sm"
+                >
+                  <span>Verify Credential</span>
+                  <ArrowUpRight size={13} strokeWidth={1.75} />
+                </a>
+              )}
+              <a
+                href={cert.file}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-secondary btn-sm"
+              >
+                <Download size={13} strokeWidth={1.75} />
+                <span>Open Original</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

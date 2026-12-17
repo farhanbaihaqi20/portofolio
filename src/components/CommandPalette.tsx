@@ -1,0 +1,244 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import { certificates, projects } from '../content';
+import { profile } from '../content/profile';
+import type { CertificateItem, ProjectItem } from '../content/types';
+import type { ThemeMode } from '../hooks/useTheme';
+
+interface CommandPaletteProps {
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+  onInspectProject: (project: ProjectItem, tab: 'live' | 'spec') => void;
+  onInspectCertificate: (index: number, list: CertificateItem[]) => void;
+  onClose: () => void;
+}
+
+interface PaletteAction {
+  id: string;
+  group: string;
+  label: string;
+  hint: string;
+  keywords: string;
+  run: () => void;
+}
+
+export function CommandPalette({
+  theme,
+  onToggleTheme,
+  onInspectProject,
+  onInspectCertificate,
+  onClose,
+}: CommandPaletteProps) {
+  const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const actions = useMemo<PaletteAction[]>(() => {
+    const jumpTo = (hash: string) => {
+      onClose();
+      const target = document.querySelector(hash);
+      target?.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    const items: PaletteAction[] = [
+      {
+        id: 'nav-projects',
+        group: 'Navigation',
+        label: 'Jump to Projects',
+        hint: '#projects',
+        keywords: 'projects work portfolio live',
+        run: () => jumpTo('#projects'),
+      },
+      {
+        id: 'nav-credentials',
+        group: 'Navigation',
+        label: 'Jump to Certificates & Credentials',
+        hint: '#credentials',
+        keywords: 'certificates credentials awards',
+        run: () => jumpTo('#credentials'),
+      },
+      {
+        id: 'nav-experience',
+        group: 'Navigation',
+        label: 'Jump to Experience',
+        hint: '#experience',
+        keywords: 'experience internship cisco codelines',
+        run: () => jumpTo('#experience'),
+      },
+      {
+        id: 'nav-about',
+        group: 'Navigation',
+        label: 'Jump to Profile & Skills',
+        hint: '#about',
+        keywords: 'about profile bio skills toolkit',
+        run: () => jumpTo('#about'),
+      },
+      {
+        id: 'nav-contact',
+        group: 'Navigation',
+        label: 'Jump to Contact',
+        hint: '#contact',
+        keywords: 'contact email github linkedin',
+        run: () => jumpTo('#contact'),
+      },
+      {
+        id: 'util-theme',
+        group: 'Utilities',
+        label: `Switch theme to ${theme === 'paper' ? 'Matte Charcoal' : 'Daylight Paper'}`,
+        hint: 'Theme',
+        keywords: 'theme dark light paper charcoal mode',
+        run: () => {
+          onToggleTheme();
+          onClose();
+        },
+      },
+      {
+        id: 'util-email',
+        group: 'Utilities',
+        label: `Copy Email (${profile.email})`,
+        hint: 'Clipboard',
+        keywords: 'copy email mail address',
+        run: () => {
+          navigator.clipboard?.writeText(profile.email).catch(() => {});
+          onClose();
+        },
+      },
+      ...projects.map((p) => ({
+        id: `prj-${p.id}`,
+        group: 'Inspect Project in Workbench',
+        label: `${p.code} · ${p.title}`,
+        hint:
+          p.embedMode === 'iframe'
+            ? 'Live Embed'
+            : p.embedMode === 'interactive-preview'
+              ? 'App Preview'
+              : 'Case Study',
+        keywords: `${p.title} ${p.stack.join(' ')} ${p.role}`,
+        run: () => {
+          onClose();
+          onInspectProject(
+            p,
+            p.embedMode === 'iframe' || p.embedMode === 'interactive-preview' ? 'live' : 'spec',
+          );
+        },
+      })),
+      ...certificates.map((c, idx) => ({
+        id: `cert-${c.id}`,
+        group: 'Inspect Certificate',
+        label: c.title,
+        hint: c.issuer,
+        keywords: `${c.title} ${c.issuer} ${c.category} ${c.credentialId ?? ''}`,
+        run: () => {
+          onClose();
+          onInspectCertificate(idx, certificates);
+        },
+      })),
+    ];
+
+    return items;
+  }, [theme, onToggleTheme, onInspectProject, onInspectCertificate, onClose]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return actions;
+    return actions.filter(
+      (a) =>
+        a.label.toLowerCase().includes(q) ||
+        a.group.toLowerCase().includes(q) ||
+        a.keywords.toLowerCase().includes(q),
+    );
+  }, [actions, query]);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex((i) => (filtered.length ? (i + 1) % filtered.length : 0));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex((i) => (filtered.length ? (i - 1 + filtered.length) % filtered.length : 0));
+      } else if (e.key === 'Enter' && filtered[selectedIndex]) {
+        e.preventDefault();
+        filtered[selectedIndex].run();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [filtered, selectedIndex, onClose]);
+
+  const groups = useMemo(() => {
+    const map = new Map<string, { item: PaletteAction; flatIndex: number }[]>();
+    filtered.forEach((item, flatIndex) => {
+      const list = map.get(item.group) ?? [];
+      list.push({ item, flatIndex });
+      map.set(item.group, list);
+    });
+    return Array.from(map.entries());
+  }, [filtered]);
+
+  return (
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command palette"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="palette-shell">
+        <div className="palette-input-row">
+          <Search size={15} strokeWidth={1.75} style={{ color: 'var(--ink-muted)' }} />
+          <input
+            ref={inputRef}
+            type="text"
+            className="palette-input"
+            placeholder="Jump to section, open live project, inspect certificate..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button type="button" className="util-btn" onClick={onClose} aria-label="Close palette">
+            <X size={13} strokeWidth={1.75} />
+          </button>
+        </div>
+
+        <div className="palette-list">
+          {groups.length === 0 ? (
+            <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.85rem' }}>
+              No matching commands for “{query}”.
+            </div>
+          ) : (
+            groups.map(([groupName, entries]) => (
+              <div key={groupName}>
+                <div className="palette-group-label">{groupName}</div>
+                {entries.map(({ item, flatIndex }) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`palette-item${flatIndex === selectedIndex ? ' is-selected' : ''}`}
+                    onMouseEnter={() => setSelectedIndex(flatIndex)}
+                    onClick={item.run}
+                  >
+                    <span>{item.label}</span>
+                    <span className="palette-item-hint">{item.hint}</span>
+                  </button>
+                ))}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

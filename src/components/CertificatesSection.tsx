@@ -1,0 +1,244 @@
+import { useMemo, useState } from 'react';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  FileText,
+  LayoutGrid,
+  List,
+  Maximize2,
+} from 'lucide-react';
+import { certificates, formatMonthYear, getCertificateCategories } from '../content';
+import type { CertificateItem } from '../content/types';
+
+interface CertificatesSectionProps {
+  onInspectCertificate: (index: number, list: CertificateItem[]) => void;
+}
+
+export function CertificatesSection({ onInspectCertificate }: CertificatesSectionProps) {
+  const categories = useMemo(() => getCertificateCategories(certificates), []);
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [viewMode, setViewMode] = useState<'grid' | 'ledger'>('grid');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const filtered = useMemo(() => {
+    if (activeCategory === 'All') return certificates;
+    return certificates.filter((c) => c.category === activeCategory);
+  }, [activeCategory]);
+
+  const handleCopyId = async (id: string, credentialId: string) => {
+    try {
+      await navigator.clipboard.writeText(credentialId);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((curr) => (curr === id ? null : curr)), 1800);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  return (
+    <section id="credentials" className="section">
+      <div className="container">
+        <header className="section-header">
+          <span className="section-index" aria-hidden="true">
+            02
+          </span>
+          <div className="section-title-group">
+            <span className="section-kicker">Verified Credentials Archive</span>
+            <h2 className="section-title">Certificates &amp; Technical Recognition</h2>
+          </div>
+          <div className="section-meta">
+            {certificates.length} RECORDED · CLICK ANY ENTRY TO INSPECT
+          </div>
+        </header>
+
+        <div className="cert-toolbar">
+          <div className="filter-tabs" role="tablist" aria-label="Filter certificates by category">
+            {categories.map((cat) => {
+              const count =
+                cat === 'All'
+                  ? certificates.length
+                  : certificates.filter((c) => c.category === cat).length;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCategory === cat}
+                  className={`filter-tab${activeCategory === cat ? ' is-active' : ''}`}
+                  onClick={() => setActiveCategory(cat)}
+                >
+                  <span>{cat}</span>
+                  <span className="filter-tab-count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="view-toggle" role="group" aria-label="Certificate layout view">
+            <button
+              type="button"
+              className={`view-toggle-btn${viewMode === 'grid' ? ' is-active' : ''}`}
+              onClick={() => setViewMode('grid')}
+            >
+              <LayoutGrid size={13} strokeWidth={1.75} />
+              <span>Archive</span>
+            </button>
+            <button
+              type="button"
+              className={`view-toggle-btn${viewMode === 'ledger' ? ' is-active' : ''}`}
+              onClick={() => setViewMode('ledger')}
+            >
+              <List size={13} strokeWidth={1.75} />
+              <span>Ledger</span>
+            </button>
+          </div>
+        </div>
+
+        {viewMode === 'grid' ? (
+          <div className="cert-grid">
+            {filtered.map((cert, index) => {
+              const isPdf = cert.file.toLowerCase().endsWith('.pdf');
+              const previewImage = cert.thumbnail || (!isPdf ? cert.file : undefined);
+
+              return (
+                <article key={cert.id} className="cert-card">
+                  <button
+                    type="button"
+                    className="cert-mat"
+                    onClick={() => onInspectCertificate(index, filtered)}
+                    aria-label={`Inspect certificate: ${cert.title}`}
+                  >
+                    <div className="cert-frame">
+                      {previewImage ? (
+                        <img src={previewImage} alt={cert.title} loading="lazy" />
+                      ) : (
+                        <div className="cert-pdf-placeholder">
+                          <FileText size={28} strokeWidth={1.5} />
+                          <span>PDF DOCUMENT · CLICK TO VIEW</span>
+                        </div>
+                      )}
+                    </div>
+                  </button>
+
+                  <div className="cert-body">
+                    <div className="cert-meta-row">
+                      <span className="cert-cat">{cert.category}</span>
+                      <span>
+                        CERT-{String(index + 1).padStart(2, '0')} · {formatMonthYear(cert.issuedAt)}
+                        {cert.validUntil ? ` — ${formatMonthYear(cert.validUntil)}` : ''}
+                      </span>
+                    </div>
+
+                    <h3 className="cert-title">{cert.title}</h3>
+                    <p className="cert-issuer">{cert.issuer}</p>
+
+                    {cert.credentialId && (
+                      <div className="cert-id-bar">
+                        <span className="cert-id-text" title={cert.credentialId}>
+                          ID: {cert.credentialId}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn-ghost btn-sm"
+                          style={{ padding: '0.15rem 0.35rem' }}
+                          onClick={() => handleCopyId(cert.id, cert.credentialId!)}
+                          aria-label={`Copy credential ID ${cert.credentialId}`}
+                        >
+                          {copiedId === cert.id ? (
+                            <Check size={12} strokeWidth={2} />
+                          ) : (
+                            <Copy size={12} strokeWidth={1.75} />
+                          )}
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="cert-card-footer">
+                      <button
+                        type="button"
+                        className="btn-secondary btn-sm"
+                        onClick={() => onInspectCertificate(index, filtered)}
+                      >
+                        <Maximize2 size={13} strokeWidth={1.75} />
+                        <span>Inspect Document</span>
+                      </button>
+
+                      {cert.verifyUrl && (
+                        <a
+                          href={cert.verifyUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn-ghost btn-sm"
+                        >
+                          <span>Verify</span>
+                          <ArrowUpRight size={13} strokeWidth={1.75} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="cert-ledger">
+            <table className="cert-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Credential</th>
+                  <th>Issuer</th>
+                  <th>Category</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((cert, index) => (
+                  <tr key={cert.id}>
+                    <td className="font-mono" style={{ whiteSpace: 'nowrap', fontSize: '0.76rem' }}>
+                      {formatMonthYear(cert.issuedAt)}
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{cert.title}</div>
+                      {cert.credentialId && (
+                        <div className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+                          {cert.credentialId}
+                        </div>
+                      )}
+                    </td>
+                    <td style={{ color: 'var(--ink-secondary)' }}>{cert.issuer}</td>
+                    <td>
+                      <span className="tag">{cert.category}</span>
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', gap: '0.45rem', whiteSpace: 'nowrap' }}>
+                        <button
+                          type="button"
+                          className="btn-secondary btn-sm"
+                          onClick={() => onInspectCertificate(index, filtered)}
+                        >
+                          Inspect
+                        </button>
+                        {cert.verifyUrl && (
+                          <a
+                            href={cert.verifyUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn-ghost btn-sm"
+                          >
+                            Verify ↗
+                          </a>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

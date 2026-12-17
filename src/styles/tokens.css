@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Hybrid Editorial Workbench — Design Tokens
+   Daylight Paper (default) + Matte Charcoal (non-neon alternate)
+   ========================================================================== */
+
+:root,
+[data-theme='paper'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas: #F4F1EA;
+  --bg-surface: #FAF8F4;
+  --bg-surface-hover: #F0ECE3;
+  --bg-inset: #EAE5DB;
+  --bg-backdrop: rgba(22, 22, 20, 0.68);
+
+  /* Ink */
+  --ink-primary: #161614;
+  --ink-secondary: #4E4C46;
+  --ink-muted: #76726A;
+  --ink-inverse: #FAF8F4;
+
+  /* Structural Rules */
+  --rule-hairline: #D5CFC3;
+  --rule-medium: #BDB6A8;
+  --rule-strong: #161614;
+
+  /* Accents (single signal color + matte status) */
+  --accent-signal: #C83E1B;
+  --accent-signal-hover: #A93214;
+  --accent-signal-soft: rgba(200, 62, 27, 0.09);
+  --accent-status: #1F6F4A;
+  --accent-status-soft: rgba(31, 111, 74, 0.11);
+
+  /* Frame / Mat board */
+  --mat-bg: #E7E1D6;
+  --shadow-modal: 0 24px 64px rgba(22, 22, 20, 0.24);
+  --grain-opacity: 0.028;
+}
+
+[data-theme='charcoal'] {
+  color-scheme: dark;
+
+  /* Matte Warm Charcoal — deliberately zero navy & zero neon */
+  --bg-canvas: #151513;
+  --bg-surface: #1D1D1A;
+  --bg-surface-hover: #242420;
+  --bg-inset: #10100E;
+  --bg-backdrop: rgba(8, 8, 7, 0.80);
+
+  /* Ink */
+  --ink-primary: #EFECE6;
+  --ink-secondary: #ABA79E;
+  --ink-muted: #7A766E;
+  --ink-inverse: #151513;
+
+  /* Structural Rules */
+  --rule-hairline: #2E2D29;
+  --rule-medium: #43413B;
+  --rule-strong: #EFECE6;
+
+  /* Accents */
+  --accent-signal: #E86A33;
+  --accent-signal-hover: #F27D49;
+  --accent-signal-soft: rgba(232, 106, 51, 0.14);
+  --accent-status: #4FA37A;
+  --accent-status-soft: rgba(79, 163, 122, 0.15);
+
+  /* Frame / Mat board */
+  --mat-bg: #11110F;
+  --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.65);
+  --grain-opacity: 0.035;
+}
+
+:root {
+  /* Typography */
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Layout & Rhythm */
+  --container-max: 1180px;
+  --topbar-height: 52px;
+  --radius-sharp: 2px;
+  --radius-sm: 4px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
