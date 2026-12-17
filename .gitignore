@@ -1,14 +1,26 @@
 # Dependencies
 node_modules
 
-# Build outputs
+# Build outputs & cache
 dist
 dist-ssr
+*.tsbuildinfo
+*.log
+
+# Environment & deployment
+.env
+.env.*
+!.env.example
 *.local
+.vercel
 
 # Editor & OS
 .DS_Store
 Thumbs.db
+desktop.ini
+.idea
 .vscode/*
 !.vscode/extensions.json
+
+# Local notes
 HOW_TO_MANAGE.md
