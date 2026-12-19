@@ -1,16 +1,28 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type ThemeMode = 'paper' | 'charcoal';
+export type ThemeMode = 'charcoal' | 'dimmed' | 'paper';
+
+export const THEME_ORDER: ThemeMode[] = ['charcoal', 'dimmed', 'paper'];
+
+export const THEME_LABELS: Record<ThemeMode, { name: string; short: string }> = {
+  charcoal: { name: 'Obsidian', short: 'obs' },
+  dimmed: { name: 'Dimmed', short: 'dim' },
+  paper: { name: 'Paper', short: 'pap' },
+};
 
 const STORAGE_KEY = 'fb_theme';
+
+function isValidTheme(value: string | null): value is ThemeMode {
+  return value === 'charcoal' || value === 'dimmed' || value === 'paper';
+}
 
 function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'charcoal';
   const attr = document.documentElement.getAttribute('data-theme');
-  if (attr === 'paper' || attr === 'charcoal') return attr;
+  if (isValidTheme(attr)) return attr;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'paper' || saved === 'charcoal') return saved;
+    if (isValidTheme(saved)) return saved;
   } catch {
     // ignore storage errors
   }
@@ -30,7 +42,10 @@ export function useTheme() {
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'charcoal' ? 'paper' : 'charcoal'));
+    setTheme((prev) => {
+      const idx = THEME_ORDER.indexOf(prev);
+      return THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+    });
   }, []);
 
   return { theme, setTheme, toggleTheme };

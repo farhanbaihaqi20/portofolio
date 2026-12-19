@@ -4,7 +4,7 @@
     "code": "PRJ-01",
     "title": "MyKuliahLife",
     "date": "2026-12-17",
-    "role": "Solo Full-Stack Developer · Flagship",
+    "role": "Solo Full-Stack Developer",
     "status": "Active Development",
     "flagship": true,
     "summary": "Installable student-life PWA for managing personal finances, class schedules, GPA, vehicle logs, Digital KTM, and daily wellness. Works offline in Guest Mode or syncs across devices with Supabase.",

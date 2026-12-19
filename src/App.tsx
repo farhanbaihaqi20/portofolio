@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { CertificateLightbox } from './components/CertificateLightbox';
 import { CertificatesSection } from './components/CertificatesSection';
@@ -8,17 +8,20 @@ import { ExperienceSection } from './components/ExperienceSection';
 import { HeroDossier } from './components/HeroDossier';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ProjectWorkbenchModal } from './components/ProjectWorkbenchModal';
+import { TerminalToast } from './components/TerminalToast';
 import { TopBar } from './components/TopBar';
 import type { CertificateItem, ProjectItem } from './content/types';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { useTheme } from './hooks/useTheme';
+import { THEME_LABELS, useTheme, type ThemeMode } from './hooks/useTheme';
 
 const TRACKED_SECTIONS = ['projects', 'credentials', 'experience', 'about', 'contact'];
 
 export default function App() {
-  const { theme, toggleTheme } = useTheme();
-  const [activeSection, setActiveSection] = useState('projects');
+  const { theme, setTheme, toggleTheme } = useTheme();
+  const [activeSection, setActiveSection] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [toast, setToast] = useState<{ message: string; kind: 'info' | 'success'; id: number } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const [inspectedProject, setInspectedProject] = useState<{
     project: ProjectItem;
@@ -30,15 +33,45 @@ export default function App() {
     index: number;
   } | null>(null);
 
+  const notify = useCallback((message: string, kind: 'info' | 'success' = 'success') => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setToast({ message, kind, id: Date.now() });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    const order: ThemeMode[] = ['charcoal', 'dimmed', 'paper'];
+    const next = order[(order.indexOf(theme) + 1) % order.length];
+    toggleTheme();
+    notify(`theme -> ${THEME_LABELS[next].name.toLowerCase()}`, 'info');
+  }, [theme, toggleTheme, notify]);
+
+  const handleSetTheme = useCallback(
+    (next: ThemeMode) => {
+      setTheme(next);
+      notify(`theme -> ${THEME_LABELS[next].name.toLowerCase()}`, 'info');
+    },
+    [setTheme, notify],
+  );
+
   const openPalette = useCallback(() => setPaletteOpen((prev) => !prev), []);
-  useKeyboardShortcuts({ onOpenPalette: openPalette, onToggleTheme: toggleTheme });
+  useKeyboardShortcuts({ onOpenPalette: openPalette, onToggleTheme: handleToggleTheme });
 
   useEffect(() => {
     let rafId = 0;
     const updateActiveSection = () => {
       rafId = 0;
-      const offset = 130;
-      let current = TRACKED_SECTIONS[0];
+      const offset = 150;
+      let current = '';
       for (const id of TRACKED_SECTIONS) {
         const el = document.getElementById(id);
         if (!el) continue;
@@ -80,17 +113,17 @@ export default function App() {
       <TopBar
         activeSection={activeSection}
         theme={theme}
-        onToggleTheme={toggleTheme}
+        onToggleTheme={handleToggleTheme}
         onOpenPalette={() => setPaletteOpen(true)}
       />
 
       <main>
-        <HeroDossier />
-        <ProjectsSection onInspectProject={handleInspectProject} />
-        <CertificatesSection onInspectCertificate={handleInspectCertificate} />
+        <HeroDossier onNotify={notify} />
+        <ProjectsSection onInspectProject={handleInspectProject} onNotify={notify} />
+        <CertificatesSection onInspectCertificate={handleInspectCertificate} onNotify={notify} />
         <ExperienceSection />
         <AboutSection />
-        <ContactFooter theme={theme} />
+        <ContactFooter theme={theme} onNotify={notify} />
       </main>
 
       {inspectedProject && (
@@ -115,12 +148,15 @@ export default function App() {
       {paletteOpen && (
         <CommandPalette
           theme={theme}
-          onToggleTheme={toggleTheme}
+          onSetTheme={handleSetTheme}
           onInspectProject={handleInspectProject}
           onInspectCertificate={handleInspectCertificate}
+          onNotify={notify}
           onClose={() => setPaletteOpen(false)}
         />
       )}
+
+      <TerminalToast key={toast?.id ?? 'idle'} message={toast?.message ?? null} kind={toast?.kind} />
     </>
   );
 }

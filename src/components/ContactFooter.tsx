@@ -1,22 +1,23 @@
 import { useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { profile } from '../content/profile';
-import type { ThemeMode } from '../hooks/useTheme';
+import { THEME_LABELS, type ThemeMode } from '../hooks/useTheme';
 import { trackPointer } from '../utils/pointer';
 import { Reveal } from './Reveal';
 
 interface ContactFooterProps {
-  theme?: ThemeMode;
+  theme: ThemeMode;
+  onNotify?: (message: string, kind?: 'info' | 'success') => void;
 }
 
-export function ContactFooter({ theme: _theme }: ContactFooterProps) {
-  void _theme;
+export function ContactFooter({ theme, onNotify }: ContactFooterProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopiedEmail(true);
+      onNotify?.(`copied ${profile.email}`, 'success');
       window.setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
       // clipboard unavailable
@@ -68,7 +69,7 @@ export function ContactFooter({ theme: _theme }: ContactFooterProps) {
                 05
               </span>
               <div className="section-title-group">
-                <span className="section-kicker">Direct Channels</span>
+                <span className="section-kicker">~/contact · direct channels</span>
                 <h2 className="section-title">Get in Touch</h2>
               </div>
               <div className="section-meta">SEMARANG · UTC+7 (WIB)</div>
@@ -77,6 +78,13 @@ export function ContactFooter({ theme: _theme }: ContactFooterProps) {
 
           <Reveal delay={60}>
             <div className="dispatch-sheet">
+              <div className="file-header-bar">
+                <span className="file-header-path">
+                  <span className="dossier-file-dot" aria-hidden="true" />
+                  contact.dispatch
+                </span>
+                <span className="file-header-meta">WIB · UTC+7 · RESPONSE &lt;24H</span>
+              </div>
               <div className="dispatch-primary">
                 <div className="dispatch-info">
                   <div className="dispatch-status">
@@ -91,7 +99,7 @@ export function ContactFooter({ theme: _theme }: ContactFooterProps) {
                 </div>
 
                 <div className="dispatch-email-box">
-                  <div className="dispatch-email-label">$ mailto</div>
+                  <div className="dispatch-email-label">$ echo email | pbcopy</div>
                   <a href={`mailto:${profile.email}`} className="dispatch-email-addr">
                     {profile.email}
                   </a>
@@ -142,20 +150,24 @@ export function ContactFooter({ theme: _theme }: ContactFooterProps) {
         <div className="container footer-inner">
           <div className="statusbar-left">
             <span className="statusbar-mode">NORMAL</span>
+            <span className="statusbar-branch">main*</span>
+            <span className="statusbar-sep">·</span>
             <span>{profile.handle}</span>
             <span className="statusbar-sep">·</span>
-            <span>© {new Date().getFullYear()} {profile.name}</span>
+            <span className="statusbar-theme">{THEME_LABELS[theme].name.toLowerCase()}</span>
+            <span className="statusbar-sep">·</span>
+            <span>UTF-8</span>
           </div>
 
           <div className="statusbar-keys" aria-label="Keyboard shortcuts">
             <span>
-              <kbd>/</kbd> search
+              <kbd className="kbd-cap">/</kbd> search
             </span>
             <span>
-              <kbd>T</kbd> theme
+              <kbd className="kbd-cap">T</kbd> theme
             </span>
             <span>
-              <kbd>Esc</kbd> close
+              <kbd className="kbd-cap">Esc</kbd> close
             </span>
           </div>
 

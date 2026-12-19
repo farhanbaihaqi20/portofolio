@@ -14,7 +14,11 @@ const KINETIC_MODES = [
 
 type ConsoleTab = 'now' | 'stack' | 'ping';
 
-export function HeroDossier() {
+interface HeroDossierProps {
+  onNotify?: (message: string, kind?: 'info' | 'success') => void;
+}
+
+export function HeroDossier({ onNotify }: HeroDossierProps) {
   const [modeIndex, setModeIndex] = useState(0);
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('now');
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -32,6 +36,7 @@ export function HeroDossier() {
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopiedEmail(true);
+      onNotify?.(`copied ${profile.email}`, 'success');
       window.setTimeout(() => setCopiedEmail(false), 1800);
     } catch {
       // clipboard unavailable
@@ -44,8 +49,9 @@ export function HeroDossier() {
         <div className="reveal">
           <div className="cli-eyebrow">
             <Terminal size={13} strokeWidth={1.8} className="cli-icon" aria-hidden="true" />
+            <span className="cli-prompt">$</span>
             <span className="cli-cmd">whoami</span>
-            <span className="cli-sep" aria-hidden="true">/</span>
+            <span className="cli-sep" aria-hidden="true">—</span>
             <span className="status-dot is-live" aria-hidden="true" />
             <span>{profile.availability}</span>
           </div>
@@ -143,7 +149,9 @@ export function HeroDossier() {
                   ping.sh
                 </button>
               </div>
-              <span className="dev-console-hint">press / or Ctrl+K</span>
+              <span className="dev-console-hint">
+                press <kbd className="kbd-cap">/</kbd> or <kbd className="kbd-cap">Ctrl+K</kbd>
+              </span>
             </div>
 
             <div key={consoleTab} className="dev-console-body view-swap">
@@ -152,13 +160,23 @@ export function HeroDossier() {
                   <div className="dev-line">
                     <span className="dev-ln">01</span>
                     <span>
-                      <span className="dev-key">location:</span> Semarang, ID (UTC+7)
+                      <span className="syn-c"># current environment &amp; focus</span>
                     </span>
                   </div>
                   <div className="dev-line">
                     <span className="dev-ln">02</span>
                     <span>
-                      <span className="dev-key">active:</span> {profile.nowSummary}
+                      <span className="syn-k">location</span>
+                      <span className="syn-p">: </span>
+                      <span className="syn-s">&quot;Semarang, ID (UTC+7)&quot;</span>
+                    </span>
+                  </div>
+                  <div className="dev-line">
+                    <span className="dev-ln">03</span>
+                    <span>
+                      <span className="syn-k">active</span>
+                      <span className="syn-p">: </span>
+                      <span className="syn-fn">{profile.nowSummary}</span>
                     </span>
                   </div>
                 </div>
@@ -169,19 +187,22 @@ export function HeroDossier() {
                   <div className="dev-line">
                     <span className="dev-ln">01</span>
                     <span>
-                      <span className="dev-key">frontend:</span> React, Next.js, TypeScript, Vite, PWA
+                      <span className="syn-k">[frontend]</span>{' '}
+                      <span className="syn-s">React, Next.js, TypeScript, Vite, PWA</span>
                     </span>
                   </div>
                   <div className="dev-line">
                     <span className="dev-ln">02</span>
                     <span>
-                      <span className="dev-key">backend:</span> Supabase (Auth, RLS, Realtime), PostgreSQL, MariaDB
+                      <span className="syn-k">[backend]</span>{' '}
+                      <span className="syn-fn">Supabase (Auth, RLS, Realtime), PostgreSQL, MariaDB</span>
                     </span>
                   </div>
                   <div className="dev-line">
                     <span className="dev-ln">03</span>
                     <span>
-                      <span className="dev-key">security:</span> Linux / WSL, XSS, SQLi, IDOR, MikroTik, CTF
+                      <span className="syn-k">[security]</span>{' '}
+                      <span className="syn-t">Linux / WSL, XSS, SQLi, IDOR, MikroTik, CTF</span>
                     </span>
                   </div>
                 </div>
@@ -193,18 +214,22 @@ export function HeroDossier() {
                     <span className="dev-ln">01</span>
                     <span className="dev-ping-row">
                       <span>
-                        <span className="dev-key">mail:</span> {profile.email}
+                        <span className="syn-k">$</span>{' '}
+                        <span className="syn-fn">mail</span>{' '}
+                        <span className="syn-s">{profile.email}</span>
                       </span>
                       <button type="button" className="dev-copy-btn" onClick={handleCopyEmail}>
                         {copiedEmail ? <Check size={11} strokeWidth={2} /> : <Copy size={11} strokeWidth={1.75} />}
-                        <span>{copiedEmail ? 'copied' : 'copy'}</span>
+                        <span>{copiedEmail ? 'copied!' : 'copy'}</span>
                       </button>
                     </span>
                   </div>
                   <div className="dev-line">
                     <span className="dev-ln">02</span>
                     <span>
-                      <span className="dev-key">orcid:</span> {profile.socials.orcidId}
+                      <span className="syn-k">$</span>{' '}
+                      <span className="syn-fn">orcid</span>{' '}
+                      <span className="syn-t">{profile.socials.orcidId}</span>
                     </span>
                   </div>
                 </div>
@@ -215,8 +240,11 @@ export function HeroDossier() {
 
         <aside className="dossier-card reveal reveal-d2" aria-label="Profile overview">
           <div className="dossier-head">
-            <span>profile.json · {profile.handle}</span>
-            <span className="dossier-head-status">UNNES · CS</span>
+            <span className="dossier-file">
+              <span className="dossier-file-dot" aria-hidden="true" />
+              profile.json
+            </span>
+            <span className="dossier-head-status">UTF-8 · UNNES</span>
           </div>
 
           <div className="dossier-portrait-wrap">
@@ -250,15 +278,15 @@ export function HeroDossier() {
           <div className="dossier-metrics">
             <a href="#projects" className="dossier-metric">
               <span className="dossier-metric-num">{String(projects.length).padStart(2, '0')}</span>
-              <span className="dossier-metric-label">Projects</span>
+              <span className="dossier-metric-label">Repos</span>
             </a>
             <a href="#credentials" className="dossier-metric">
               <span className="dossier-metric-num">{String(certificates.length).padStart(2, '0')}</span>
-              <span className="dossier-metric-label">Certificates</span>
+              <span className="dossier-metric-label">Certs</span>
             </a>
             <a href="#experience" className="dossier-metric">
               <span className="dossier-metric-num">{String(experience.length).padStart(2, '0')}</span>
-              <span className="dossier-metric-label">Milestones</span>
+              <span className="dossier-metric-label">Commits</span>
             </a>
           </div>
         </aside>

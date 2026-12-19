@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { profile } from '../content/profile';
 import { trackPointer } from '../utils/pointer';
 import { Reveal } from './Reveal';
@@ -19,7 +19,7 @@ export function AboutSection() {
               04
             </span>
             <div className="section-title-group">
-              <span className="section-kicker">Background &amp; Stack</span>
+              <span className="section-kicker">~/profile · stack.manifest</span>
               <h2 className="section-title">Profile &amp; Technical Capabilities</h2>
             </div>
             <div className="section-meta">{totalTools} TOOLS ACROSS 4 DOMAINS</div>
@@ -28,16 +28,30 @@ export function AboutSection() {
 
         <Reveal delay={55}>
           <div className="about-top-grid">
-            <div className="about-bio">
-              {profile.bio.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
-            </div>
+            <article className="readme-card" aria-label="Profile README">
+              <div className="file-header-bar">
+                <span className="file-header-path">
+                  <BookOpen size={13} strokeWidth={1.75} className="cli-icon" aria-hidden="true" />
+                  <span>{profile.handle} / README.md</span>
+                </span>
+                <span className="file-header-meta">MD · READ-ONLY</span>
+              </div>
+
+              <div className="readme-body">
+                <div className="readme-md-h">## overview</div>
+                {profile.bio.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </div>
+            </article>
 
             <aside className="profile-spec-card" aria-label="Education and honors">
-              <div className="profile-spec-head">
-                <span>ACADEMIC &amp; RECOGNITION RECORD</span>
-                <span>UNNES</span>
+              <div className="file-header-bar">
+                <span className="file-header-path">
+                  <span className="dossier-file-dot" aria-hidden="true" />
+                  academic.record.json
+                </span>
+                <span className="file-header-meta">UNNES</span>
               </div>
 
               <dl className="profile-spec-list">
@@ -83,7 +97,7 @@ export function AboutSection() {
         <Reveal delay={110}>
           <div className="capabilities-wrap">
             <div className="capabilities-bar">
-              <span className="capabilities-title">TECHNICAL STACK</span>
+              <span className="capabilities-title">stack.manifest.json</span>
               <div className="tier-filter-group" role="tablist" aria-label="Filter skill tier">
                 <button
                   type="button"

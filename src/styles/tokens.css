@@ -1,75 +1,167 @@
 /* ==========================================================================
-   Hybrid Editorial Workbench — Design Tokens
-   Daylight Paper (default) + Matte Charcoal (non-neon alternate)
+   Developer Editorial Workbench — Design Tokens
+   3 Synchronized Themes: Obsidian (default) · Dimmed · Paper
+   Informed by GitHub Primer, Linear, Vercel Geist & Zed — warm signature
    ========================================================================== */
 
 :root,
 [data-theme='paper'] {
   color-scheme: light;
 
-  /* Surfaces */
-  --bg-canvas: #F4F1EA;
+  /* 3-Tier Layered Surfaces (Daylight Technical Docs) */
+  --bg-canvas: #F3F0E9;
   --bg-surface: #FAF8F4;
-  --bg-surface-hover: #F0ECE3;
-  --bg-inset: #EAE5DB;
-  --bg-backdrop: rgba(22, 22, 20, 0.68);
+  --bg-elevated: #FFFFFF;
+  --bg-surface-hover: #EFEBE2;
+  --bg-inset: #E8E3D9;
+  --bg-backdrop: rgba(20, 20, 18, 0.62);
 
   /* Ink */
-  --ink-primary: #161614;
-  --ink-secondary: #4E4C46;
-  --ink-muted: #76726A;
+  --ink-primary: #171614;
+  --ink-secondary: #4B4943;
+  --ink-muted: #6E6A62;
   --ink-inverse: #FAF8F4;
 
-  /* Structural Rules */
-  --rule-hairline: #D5CFC3;
-  --rule-medium: #BDB6A8;
-  --rule-strong: #161614;
+  /* Structural Rules + Subtle Linear-style Bevel */
+  --rule-hairline: #DED8CC;
+  --rule-default: #CFC8BA;
+  --rule-medium: #B6AEA0;
+  --rule-strong: #171614;
+  --bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.75);
 
-  /* Accents (single signal color + matte status) */
-  --accent-signal: #C83E1B;
-  --accent-signal-hover: #A93214;
-  --accent-signal-soft: rgba(200, 62, 27, 0.09);
-  --accent-status: #1F6F4A;
-  --accent-status-soft: rgba(31, 111, 74, 0.11);
+  /* Accents (signature vermilion + sage status + ochre warn) */
+  --accent-signal: #C23C19;
+  --accent-signal-hover: #A43013;
+  --accent-signal-soft: rgba(194, 60, 25, 0.09);
+  --accent-on-signal: #FAF8F4;
+  --accent-status: #1B6B46;
+  --accent-status-soft: rgba(27, 107, 70, 0.11);
+  --accent-warn: #9A6700;
+  --accent-warn-soft: rgba(154, 103, 0, 0.11);
 
-  /* Frame / Mat board */
-  --mat-bg: #E7E1D6;
+  /* Warm Syntax Tokens */
+  --syn-keyword: #B83716;
+  --syn-string: #1B6B46;
+  --syn-type: #8A5A00;
+  --syn-comment: #767168;
+  --syn-fn: #262521;
+
+  /* Frame, Shadows & Effects */
+  --mat-bg: #E5DFD3;
+  --shadow-card-hover: 0 12px 28px rgba(22, 22, 20, 0.07);
   --shadow-modal: 0 24px 64px rgba(22, 22, 20, 0.24);
-  --grain-opacity: 0.028;
+  --sheen-color: rgba(194, 60, 25, 0.045);
+  --pulse-color: rgba(27, 107, 70, 0.42);
+  --scrollbar-thumb: #C3BCAD;
+  --scrollbar-thumb-hover: #9C9587;
+  --kbd-shadow: inset 0 -1px 0 rgba(22, 22, 20, 0.16);
+  --grain-opacity: 0.025;
 }
 
 [data-theme='charcoal'] {
   color-scheme: dark;
 
-  /* Matte Warm Charcoal — deliberately zero navy & zero neon */
-  --bg-canvas: #151513;
-  --bg-surface: #1D1D1A;
-  --bg-surface-hover: #242420;
-  --bg-inset: #10100E;
-  --bg-backdrop: rgba(8, 8, 7, 0.80);
+  /* Obsidian Workbench — warm matte charcoal, crisp Primer-grade contrast */
+  --bg-canvas: #0E0E0D;
+  --bg-surface: #161614;
+  --bg-elevated: #1E1E1B;
+  --bg-surface-hover: #21211E;
+  --bg-inset: #0A0A09;
+  --bg-backdrop: rgba(5, 5, 4, 0.85);
 
   /* Ink */
-  --ink-primary: #EFECE6;
-  --ink-secondary: #ABA79E;
-  --ink-muted: #7A766E;
-  --ink-inverse: #151513;
+  --ink-primary: #F2EFE9;
+  --ink-secondary: #B4B0A6;
+  --ink-muted: #827E74;
+  --ink-inverse: #0E0E0D;
 
-  /* Structural Rules */
-  --rule-hairline: #2E2D29;
-  --rule-medium: #43413B;
-  --rule-strong: #EFECE6;
+  /* Structural Rules + Subtle Linear-style Bevel */
+  --rule-hairline: #23221F;
+  --rule-default: #2E2D29;
+  --rule-medium: #42403A;
+  --rule-strong: #F2EFE9;
+  --bevel-top: inset 0 1px 0 rgba(242, 239, 233, 0.045);
 
   /* Accents */
   --accent-signal: #E86A33;
   --accent-signal-hover: #F27D49;
   --accent-signal-soft: rgba(232, 106, 51, 0.14);
-  --accent-status: #4FA37A;
-  --accent-status-soft: rgba(79, 163, 122, 0.15);
+  --accent-on-signal: #111110;
+  --accent-status: #4FB282;
+  --accent-status-soft: rgba(79, 178, 130, 0.14);
+  --accent-warn: #D9A441;
+  --accent-warn-soft: rgba(217, 164, 65, 0.14);
 
-  /* Frame / Mat board */
-  --mat-bg: #11110F;
-  --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.65);
-  --grain-opacity: 0.035;
+  /* Warm Syntax Tokens */
+  --syn-keyword: #EE7A47;
+  --syn-string: #62C393;
+  --syn-type: #E0B254;
+  --syn-comment: #767268;
+  --syn-fn: #EAE6DE;
+
+  /* Frame, Shadows & Effects */
+  --mat-bg: #0C0C0B;
+  --shadow-card-hover: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.74);
+  --sheen-color: rgba(232, 106, 51, 0.068);
+  --pulse-color: rgba(79, 178, 130, 0.48);
+  --scrollbar-thumb: #34332E;
+  --scrollbar-thumb-hover: #525048;
+  --kbd-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  --grain-opacity: 0.028;
+}
+
+[data-theme='dimmed'] {
+  color-scheme: dark;
+
+  /* GitHub Dark Dimmed-inspired low-glare slate — tuned with warm vermilion & sage */
+  --bg-canvas: #1C2128;
+  --bg-surface: #22272E;
+  --bg-elevated: #2D333B;
+  --bg-surface-hover: #292F38;
+  --bg-inset: #181C22;
+  --bg-backdrop: rgba(14, 17, 22, 0.78);
+
+  /* Ink */
+  --ink-primary: #E0E6ED;
+  --ink-secondary: #A4B0BE;
+  --ink-muted: #7C8794;
+  --ink-inverse: #1C2128;
+
+  /* Structural Rules + Subtle Linear-style Bevel */
+  --rule-hairline: #303741;
+  --rule-default: #373E47;
+  --rule-medium: #4A5360;
+  --rule-strong: #DCE3EB;
+  --bevel-top: inset 0 1px 0 rgba(224, 230, 237, 0.055);
+
+  /* Accents (warm coral-vermilion + Primer dimmed green + amber) */
+  --accent-signal: #EC7645;
+  --accent-signal-hover: #F4895D;
+  --accent-signal-soft: rgba(236, 118, 69, 0.16);
+  --accent-on-signal: #14171C;
+  --accent-status: #57AB5A;
+  --accent-status-soft: rgba(87, 171, 90, 0.16);
+  --accent-warn: #D29922;
+  --accent-warn-soft: rgba(210, 153, 34, 0.16);
+
+  /* Harmonized Syntax Tokens (GitHub Dimmed readability, warm identity) */
+  --syn-keyword: #F48A5C;
+  --syn-string: #6BC46D;
+  --syn-type: #E3B341;
+  --syn-comment: #7C8794;
+  --syn-fn: #D9E1EA;
+
+  /* Frame, Shadows & Effects */
+  --mat-bg: #171B21;
+  --shadow-card-hover: 0 14px 32px rgba(10, 12, 16, 0.38);
+  --shadow-modal: 0 28px 68px rgba(8, 10, 14, 0.68);
+  --sheen-color: rgba(236, 118, 69, 0.075);
+  --pulse-color: rgba(87, 171, 90, 0.5);
+  --scrollbar-thumb: #3D4550;
+  --scrollbar-thumb-hover: #586270;
+  --kbd-shadow: inset 0 -1px 0 rgba(10, 12, 16, 0.48);
+  --grain-opacity: 0.02;
 }
 
 :root {
@@ -80,8 +172,9 @@
 
   /* Layout & Rhythm */
   --container-max: 1180px;
-  --topbar-height: 52px;
-  --radius-sharp: 2px;
-  --radius-sm: 4px;
+  --topbar-height: 54px;
+  --radius-sharp: 3px;
+  --radius-sm: 5px;
+  --radius-card: 6px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
+  BadgeCheck,
   Check,
   Copy,
   FileText,
@@ -14,9 +15,10 @@ import { Reveal } from './Reveal';
 
 interface CertificatesSectionProps {
   onInspectCertificate: (index: number, list: CertificateItem[]) => void;
+  onNotify?: (message: string, kind?: 'info' | 'success') => void;
 }
 
-export function CertificatesSection({ onInspectCertificate }: CertificatesSectionProps) {
+export function CertificatesSection({ onInspectCertificate, onNotify }: CertificatesSectionProps) {
   const categories = useMemo(() => getCertificateCategories(certificates), []);
   const [activeCategory, setActiveCategory] = useState('All');
   const [viewMode, setViewMode] = useState<'grid' | 'ledger'>('grid');
@@ -31,6 +33,7 @@ export function CertificatesSection({ onInspectCertificate }: CertificatesSectio
     try {
       await navigator.clipboard.writeText(credentialId);
       setCopiedId(id);
+      onNotify?.(`copied id: ${credentialId}`, 'success');
       window.setTimeout(() => setCopiedId((curr) => (curr === id ? null : curr)), 1800);
     } catch {
       // clipboard unavailable
@@ -46,7 +49,7 @@ export function CertificatesSection({ onInspectCertificate }: CertificatesSectio
               02
             </span>
             <div className="section-title-group">
-              <span className="section-kicker">Verified Credentials</span>
+              <span className="section-kicker">~/credentials · verified</span>
               <h2 className="section-title">Certificates &amp; Recognition</h2>
             </div>
             <div className="section-meta">
@@ -135,10 +138,17 @@ export function CertificatesSection({ onInspectCertificate }: CertificatesSectio
 
                       <div className="cert-body">
                         <div className="cert-meta-row">
-                          <span className="cert-cat">{cert.category}</span>
+                          <span className="cert-cat-wrap">
+                            <span className="cert-cat">{cert.category}</span>
+                            {(cert.verifyUrl || cert.credentialId) && (
+                              <span className="cert-verified-pill">
+                                <BadgeCheck size={11} strokeWidth={2} aria-hidden="true" />
+                                <span>Verified</span>
+                              </span>
+                            )}
+                          </span>
                           <span>
                             CERT-{String(index + 1).padStart(2, '0')} · {formatMonthYear(cert.issuedAt)}
-                            {cert.validUntil ? ` to ${formatMonthYear(cert.validUntil)}` : ''}
                           </span>
                         </div>
 
@@ -146,9 +156,9 @@ export function CertificatesSection({ onInspectCertificate }: CertificatesSectio
                         <p className="cert-issuer">{cert.issuer}</p>
 
                         {cert.credentialId && (
-                          <div className="cert-id-bar" onClick={(e) => e.stopPropagation()}>
+                          <div className={`cert-id-bar${copiedId === cert.id ? ' is-copied' : ''}`} onClick={(e) => e.stopPropagation()}>
                             <span className="cert-id-text" title={cert.credentialId}>
-                              ID: {cert.credentialId}
+                              <span className="cert-id-key">sha/id:</span> {cert.credentialId}
                             </span>
                             <button
                               type="button"

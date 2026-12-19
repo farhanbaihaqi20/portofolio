@@ -1,15 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import {
+  ArrowRight,
+  Award,
+  BookMarked,
+  Contrast,
+  Copy,
+  ExternalLink,
+  Moon,
+  Search,
+  Sun,
+  X,
+} from 'lucide-react';
 import { certificates, projects } from '../content';
 import { profile } from '../content/profile';
 import type { CertificateItem, ProjectItem } from '../content/types';
-import type { ThemeMode } from '../hooks/useTheme';
+import { THEME_LABELS, type ThemeMode } from '../hooks/useTheme';
 
 interface CommandPaletteProps {
   theme: ThemeMode;
-  onToggleTheme: () => void;
+  onSetTheme: (next: ThemeMode) => void;
   onInspectProject: (project: ProjectItem, tab: 'live' | 'spec') => void;
   onInspectCertificate: (index: number, list: CertificateItem[]) => void;
+  onNotify?: (message: string, kind?: 'info' | 'success') => void;
   onClose: () => void;
 }
 
@@ -19,14 +32,17 @@ interface PaletteAction {
   label: string;
   hint: string;
   keywords: string;
+  icon: ReactNode;
+  active?: boolean;
   run: () => void;
 }
 
 export function CommandPalette({
   theme,
-  onToggleTheme,
+  onSetTheme,
   onInspectProject,
   onInspectCertificate,
+  onNotify,
   onClose,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
@@ -46,7 +62,8 @@ export function CommandPalette({
         group: 'Navigation',
         label: 'Jump to Projects',
         hint: '#projects',
-        keywords: 'projects work portfolio live',
+        keywords: 'projects work portfolio live repo',
+        icon: <ArrowRight size={13} strokeWidth={1.75} />,
         run: () => jumpTo('#projects'),
       },
       {
@@ -54,23 +71,26 @@ export function CommandPalette({
         group: 'Navigation',
         label: 'Jump to Certificates & Credentials',
         hint: '#credentials',
-        keywords: 'certificates credentials awards',
+        keywords: 'certificates credentials awards verified',
+        icon: <ArrowRight size={13} strokeWidth={1.75} />,
         run: () => jumpTo('#credentials'),
       },
       {
         id: 'nav-experience',
         group: 'Navigation',
-        label: 'Jump to Experience',
+        label: 'Jump to Experience (git log)',
         hint: '#experience',
-        keywords: 'experience internship cisco codelines',
+        keywords: 'experience internship cisco codelines git log',
+        icon: <ArrowRight size={13} strokeWidth={1.75} />,
         run: () => jumpTo('#experience'),
       },
       {
         id: 'nav-about',
         group: 'Navigation',
-        label: 'Jump to Profile & Skills',
+        label: 'Jump to README & Tech Stack',
         hint: '#about',
-        keywords: 'about profile bio skills toolkit',
+        keywords: 'about profile bio readme skills toolkit stack',
+        icon: <ArrowRight size={13} strokeWidth={1.75} />,
         run: () => jumpTo('#about'),
       },
       {
@@ -78,34 +98,77 @@ export function CommandPalette({
         group: 'Navigation',
         label: 'Jump to Contact',
         hint: '#contact',
-        keywords: 'contact email github linkedin',
+        keywords: 'contact email github linkedin ping',
+        icon: <ArrowRight size={13} strokeWidth={1.75} />,
         run: () => jumpTo('#contact'),
       },
       {
-        id: 'util-theme',
-        group: 'Utilities',
-        label: theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode',
-        hint: 'Display',
-        keywords: 'theme dark light mode',
+        id: 'theme-charcoal',
+        group: 'Theme',
+        label: 'Theme: Obsidian (Dark)',
+        hint: theme === 'charcoal' ? 'active' : 'switch',
+        keywords: 'theme dark obsidian charcoal default',
+        icon: <Moon size={13} strokeWidth={1.75} />,
+        active: theme === 'charcoal',
         run: () => {
-          onToggleTheme();
+          onSetTheme('charcoal');
+          onClose();
+        },
+      },
+      {
+        id: 'theme-dimmed',
+        group: 'Theme',
+        label: 'Theme: Dimmed (GitHub Slate)',
+        hint: theme === 'dimmed' ? 'active' : 'switch',
+        keywords: 'theme dark dimmed github slate soft',
+        icon: <Contrast size={13} strokeWidth={1.75} />,
+        active: theme === 'dimmed',
+        run: () => {
+          onSetTheme('dimmed');
+          onClose();
+        },
+      },
+      {
+        id: 'theme-paper',
+        group: 'Theme',
+        label: 'Theme: Paper (Daylight Docs)',
+        hint: theme === 'paper' ? 'active' : 'switch',
+        keywords: 'theme light paper daylight docs',
+        icon: <Sun size={13} strokeWidth={1.75} />,
+        active: theme === 'paper',
+        run: () => {
+          onSetTheme('paper');
+          onClose();
+        },
+      },
+      {
+        id: 'util-github',
+        group: 'Quick Actions',
+        label: `Open GitHub (@${profile.handle})`,
+        hint: 'External',
+        keywords: 'github profile repos open external',
+        icon: <ExternalLink size={13} strokeWidth={1.75} />,
+        run: () => {
+          window.open(profile.socials.github, '_blank', 'noreferrer');
           onClose();
         },
       },
       {
         id: 'util-email',
-        group: 'Utilities',
+        group: 'Quick Actions',
         label: `Copy Email (${profile.email})`,
         hint: 'Clipboard',
         keywords: 'copy email mail address',
+        icon: <Copy size={13} strokeWidth={1.75} />,
         run: () => {
           navigator.clipboard?.writeText(profile.email).catch(() => {});
+          onNotify?.(`copied ${profile.email}`, 'success');
           onClose();
         },
       },
       ...projects.map((p) => ({
         id: `prj-${p.id}`,
-        group: 'Inspect Project in Workbench',
+        group: 'Repositories',
         label: `${p.code} · ${p.title}`,
         hint:
           p.embedMode === 'iframe'
@@ -114,6 +177,7 @@ export function CommandPalette({
               ? 'App Preview'
               : 'Case Study',
         keywords: `${p.title} ${p.stack.join(' ')} ${p.role}`,
+        icon: <BookMarked size={13} strokeWidth={1.75} />,
         run: () => {
           onClose();
           onInspectProject(
@@ -124,10 +188,11 @@ export function CommandPalette({
       })),
       ...certificates.map((c, idx) => ({
         id: `cert-${c.id}`,
-        group: 'Inspect Certificate',
+        group: 'Certificates',
         label: c.title,
         hint: c.issuer,
         keywords: `${c.title} ${c.issuer} ${c.category} ${c.credentialId ?? ''}`,
+        icon: <Award size={13} strokeWidth={1.75} />,
         run: () => {
           onClose();
           onInspectCertificate(idx, certificates);
@@ -136,7 +201,7 @@ export function CommandPalette({
     ];
 
     return items;
-  }, [theme, onToggleTheme, onInspectProject, onInspectCertificate, onClose]);
+  }, [theme, onSetTheme, onInspectProject, onInspectCertificate, onNotify, onClose]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -202,12 +267,12 @@ export function CommandPalette({
     >
       <div className="palette-shell">
         <div className="palette-input-row">
-          <Search size={15} strokeWidth={1.75} style={{ color: 'var(--ink-muted)' }} />
+          <Search size={15} strokeWidth={1.75} style={{ color: 'var(--accent-signal)', flexShrink: 0 }} />
           <input
             ref={inputRef}
             type="text"
             className="palette-input"
-            placeholder="Jump to section, open live project, inspect certificate..."
+            placeholder="Search repos, themes, certificates..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -218,28 +283,53 @@ export function CommandPalette({
 
         <div className="palette-list">
           {groups.length === 0 ? (
-            <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.85rem' }}>
+            <div className="palette-empty">
               No matching commands for “{query}”.
             </div>
           ) : (
             groups.map(([groupName, entries]) => (
               <div key={groupName}>
-                <div className="palette-group-label">{groupName}</div>
+                <div className="palette-group-header">
+                  <span>{groupName}</span>
+                  <span className="palette-group-count">{entries.length}</span>
+                </div>
                 {entries.map(({ item, flatIndex }) => (
                   <button
                     key={item.id}
                     type="button"
-                    className={`palette-item${flatIndex === selectedIndex ? ' is-selected' : ''}`}
+                    className={`palette-item${flatIndex === selectedIndex ? ' is-selected' : ''}${item.active ? ' is-active-theme' : ''}`}
                     onMouseEnter={() => setSelectedIndex(flatIndex)}
                     onClick={item.run}
                   >
-                    <span>{item.label}</span>
-                    <span className="palette-item-hint">{item.hint}</span>
+                    <span className="palette-item-left">
+                      <span className="palette-item-icon" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                      <span>{item.label}</span>
+                    </span>
+                    <span className={`palette-item-hint${item.active ? ' is-active' : ''}`}>
+                      {item.hint}
+                    </span>
                   </button>
                 ))}
               </div>
             ))
           )}
+        </div>
+
+        <div className="palette-footer">
+          <div className="palette-footer-keys">
+            <span>
+              <kbd className="kbd-cap">↑↓</kbd> navigate
+            </span>
+            <span>
+              <kbd className="kbd-cap">↵</kbd> select
+            </span>
+            <span>
+              <kbd className="kbd-cap">esc</kbd> close
+            </span>
+          </div>
+          <span className="palette-footer-theme">theme: {THEME_LABELS[theme].name.toLowerCase()}</span>
         </div>
       </div>
     </div>

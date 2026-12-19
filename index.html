@@ -25,7 +25,7 @@
       (function () {
         try {
           var saved = localStorage.getItem('fb_theme');
-          if (saved === 'paper' || saved === 'charcoal') {
+          if (saved === 'paper' || saved === 'charcoal' || saved === 'dimmed') {
             document.documentElement.setAttribute('data-theme', saved);
           } else {
             document.documentElement.setAttribute('data-theme', 'charcoal');

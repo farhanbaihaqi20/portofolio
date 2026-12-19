@@ -1,8 +1,8 @@
-import { Command, Moon, Sun } from 'lucide-react';
+import { Command, Contrast, Moon, Search, Sun } from 'lucide-react';
 import { profile } from '../content/profile';
 import { useLiveClock } from '../hooks/useLiveClock';
 import { useScrollProgress } from '../hooks/useScrollProgress';
-import type { ThemeMode } from '../hooks/useTheme';
+import { THEME_LABELS, type ThemeMode } from '../hooks/useTheme';
 
 interface TopBarProps {
   activeSection: string;
@@ -12,11 +12,11 @@ interface TopBarProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'projects', idx: '01', label: 'Projects' },
-  { id: 'credentials', idx: '02', label: 'Certificates' },
-  { id: 'experience', idx: '03', label: 'Experience' },
-  { id: 'about', idx: '04', label: 'Profile' },
-  { id: 'contact', idx: '05', label: 'Contact' },
+  { id: 'projects', idx: '01', label: 'Projects', shortLabel: 'projects' },
+  { id: 'credentials', idx: '02', label: 'Certificates', shortLabel: 'certs' },
+  { id: 'experience', idx: '03', label: 'Experience', shortLabel: 'log' },
+  { id: 'about', idx: '04', label: 'Profile', shortLabel: 'stack' },
+  { id: 'contact', idx: '05', label: 'Contact', shortLabel: 'ping' },
 ];
 
 export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: TopBarProps) {
@@ -58,26 +58,50 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: T
             type="button"
             className="util-btn theme-btn"
             onClick={onToggleTheme}
-            aria-label={theme === 'paper' ? 'Switch to dark mode' : 'Switch to light mode'}
-            title={theme === 'paper' ? 'Dark mode (T)' : 'Light mode (T)'}
+            aria-label={`Theme: ${THEME_LABELS[theme].name}. Click to switch theme`}
+            title={`Theme: ${THEME_LABELS[theme].name} — Press T to cycle (Obsidian / Dimmed / Paper)`}
           >
             <span className="theme-icon-spin" key={theme}>
-              {theme === 'paper' ? <Moon size={14} strokeWidth={1.75} /> : <Sun size={14} strokeWidth={1.75} />}
+              {theme === 'paper' ? (
+                <Sun size={13} strokeWidth={1.75} />
+              ) : theme === 'dimmed' ? (
+                <Contrast size={13} strokeWidth={1.75} />
+              ) : (
+                <Moon size={13} strokeWidth={1.75} />
+              )}
             </span>
+            <span className="theme-label-desktop">{THEME_LABELS[theme].short}</span>
           </button>
 
           <button
             type="button"
-            className="util-btn"
+            className="util-btn palette-trigger-btn"
             onClick={onOpenPalette}
             aria-label="Open command palette"
             title="Quick Jump (Ctrl+K)"
           >
-            <Command size={13} strokeWidth={1.75} />
+            <Command size={13} strokeWidth={1.75} className="palette-icon-desktop" />
+            <Search size={13} strokeWidth={1.75} className="palette-icon-mobile" />
             <span className="kbd-hint">Ctrl+K</span>
+            <span className="palette-label-mobile">jump</span>
           </button>
         </div>
       </div>
+
+      <nav className="mobile-subnav" aria-label="Mobile section navigation">
+        <div className="container mobile-subnav-inner">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className={`mobile-nav-pill${activeSection === item.id ? ' is-active' : ''}`}
+            >
+              <span className="mobile-nav-idx">{item.idx}</span>
+              <span>{item.shortLabel}</span>
+            </a>
+          ))}
+        </div>
+      </nav>
 
       <div className="scroll-progress-track" aria-hidden="true">
         <div
