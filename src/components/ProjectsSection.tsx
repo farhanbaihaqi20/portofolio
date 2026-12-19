@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { formatMonthYear, projects } from '../content';
 import type { ProjectItem } from '../content/types';
-import { trackPointer } from '../utils/pointer';
 import { Reveal } from './Reveal';
 
 interface ProjectsSectionProps {
@@ -319,9 +318,8 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
               return (
                 <article
                   key={project.id}
-                  className={`project-row surface-sheen is-clickable view-swap${project.flagship ? ' is-flagship' : ''}`}
+                  className={`project-row dev-frame is-clickable view-swap${project.flagship ? ' is-flagship' : ''}`}
                   style={{ animationDelay: `${Math.min(index * 55, 220)}ms` }}
-                  onMouseMove={trackPointer}
                   onClick={() => onInspectProject(project, hasPreview ? 'live' : 'spec')}
                 >
                   <div className="project-info">

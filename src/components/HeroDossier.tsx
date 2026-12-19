@@ -5,11 +5,21 @@ import { experience } from '../content/experience';
 import { profile } from '../content/profile';
 import { ScrambleText } from './ScrambleText';
 
+const KINETIC_INTERVAL_MS = 3400;
+
 const KINETIC_MODES = [
-  { code: '01', verb: 'building', detail: 'web apps with React, Next.js & Supabase' },
-  { code: '02', verb: 'shipping', detail: 'installable PWAs like MyKuliahLife' },
-  { code: '03', verb: 'studying', detail: 'web security, CTF labs & networking' },
-  { code: '04', verb: 'researching', detail: 'HCI evaluation & applied ML models' },
+  { verb: 'building', detail: 'full-stack web apps with React & TypeScript' },
+  { verb: 'designing', detail: 'clean APIs, schemas & component systems' },
+  { verb: 'debugging', detail: 'edge cases until the console stays quiet' },
+  { verb: 'hardening', detail: 'auth flows, headers & Row Level Security' },
+  { verb: 'automating', detail: 'repetitive tasks with Bash & Python scripts' },
+  { verb: 'exploring', detail: 'Linux internals, networking & terminal tools' },
+  { verb: 'practicing', detail: 'CTF labs, web exploits & log forensics' },
+  { verb: 'shipping', detail: 'fast, accessible interfaces to production' },
+  { verb: 'refactoring', detail: 'complex logic into clean, readable modules' },
+  { verb: 'learning', detail: 'applied ML, computer vision & system design' },
+  { verb: 'researching', detail: 'human-computer interaction & UX evaluation' },
+  { verb: 'tuning', detail: 'performance, contrast & keyboard workflows' },
 ];
 
 type ConsoleTab = 'now' | 'stack' | 'ping';
@@ -20,17 +30,23 @@ interface HeroDossierProps {
 
 export function HeroDossier({ onNotify }: HeroDossierProps) {
   const [modeIndex, setModeIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('now');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
+    if (isPaused) return;
     const id = window.setInterval(() => {
       setModeIndex((prev) => (prev + 1) % KINETIC_MODES.length);
-    }, 3400);
+    }, KINETIC_INTERVAL_MS);
     return () => window.clearInterval(id);
-  }, []);
+  }, [isPaused]);
 
   const currentMode = KINETIC_MODES[modeIndex];
+
+  const handleNextMode = () => {
+    setModeIndex((prev) => (prev + 1) % KINETIC_MODES.length);
+  };
 
   const handleCopyEmail = async () => {
     try {
@@ -64,32 +80,24 @@ export function HeroDossier({ onNotify }: HeroDossierProps) {
             </span>
           </h1>
 
-          <div className="hero-kinetic-bar reveal reveal-d2" aria-live="polite">
+          <button
+            type="button"
+            className="hero-kinetic-bar reveal reveal-d2"
+            onClick={handleNextMode}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            aria-live="polite"
+            title="Click to cycle next"
+          >
             <div className="kinetic-line">
               <span className="kinetic-prompt" aria-hidden="true">&gt;</span>
               <span className="kinetic-verb">{currentMode.verb}</span>
               <span className="kinetic-detail">
-                <ScrambleText text={currentMode.detail} durationMs={460} />
+                <ScrambleText text={currentMode.detail} durationMs={480} />
                 <span className="kinetic-cursor" aria-hidden="true" />
               </span>
             </div>
-
-            <div className="kinetic-pips" role="tablist" aria-label="Focus areas">
-              {KINETIC_MODES.map((m, idx) => (
-                <button
-                  key={m.code}
-                  type="button"
-                  role="tab"
-                  aria-selected={modeIndex === idx}
-                  className={`kinetic-pip${modeIndex === idx ? ' is-active' : ''}`}
-                  onClick={() => setModeIndex(idx)}
-                  title={`${m.verb} ${m.detail}`}
-                >
-                  {m.code}
-                </button>
-              ))}
-            </div>
-          </div>
+          </button>
 
           <p className="hero-sub reveal reveal-d2">{profile.subheadline}</p>
 

@@ -519,25 +519,37 @@ img {
 
 .hero-kinetic-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem 0.9rem;
-  padding: 0.72rem 0.95rem;
+  padding: 0.78rem 0.95rem;
   margin-bottom: 1.55rem;
   width: 100%;
-  border: 1px solid var(--rule-medium);
+  text-align: left;
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-sm);
   background-color: var(--bg-surface);
+  box-shadow: var(--bevel-top);
   font-family: var(--font-mono);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
+}
+
+.hero-kinetic-bar:hover {
+  border-color: var(--rule-medium);
+  background-color: var(--bg-surface-hover);
+}
+
+.hero-kinetic-bar:active {
+  transform: translateY(1px);
 }
 
 .kinetic-line {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.48rem;
+  min-width: 0;
   min-height: 1.45rem;
-  font-size: clamp(0.82rem, 1.15vw, 0.94rem);
+  font-size: clamp(0.8rem, 1.1vw, 0.9rem);
 }
 
 .kinetic-prompt {
@@ -546,7 +558,8 @@ img {
 }
 
 .kinetic-verb {
-  color: var(--ink-muted);
+  color: var(--syn-string);
+  font-weight: 500;
 }
 
 .kinetic-detail {
@@ -564,38 +577,11 @@ img {
 
 .kinetic-cursor {
   display: inline-block;
-  width: 0.52em;
-  height: 1.05em;
+  width: 0.5em;
+  height: 1.02em;
   background-color: var(--accent-signal);
   vertical-align: -0.14em;
   animation: cursorBlink 1.05s steps(1) infinite;
-}
-
-.kinetic-pips {
-  display: inline-flex;
-  border: 1px solid var(--rule-hairline);
-  background-color: var(--bg-inset);
-}
-
-.kinetic-pip {
-  padding: 0.18rem 0.42rem;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  color: var(--ink-muted);
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.kinetic-pip + .kinetic-pip {
-  border-left: 1px solid var(--rule-hairline);
-}
-
-.kinetic-pip:hover {
-  color: var(--ink-primary);
-}
-
-.kinetic-pip.is-active {
-  background-color: var(--ink-primary);
-  color: var(--ink-inverse);
 }
 
 .hero-sub {
@@ -2532,9 +2518,7 @@ img {
   }
 
   .hero-kinetic-bar {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.55rem;
+    padding: 0.72rem 0.85rem;
   }
 
   .dev-console-hint {
@@ -3101,29 +3085,216 @@ img {
   transform: scaleX(1);
 }
 
-/* Ultra-subtle anodized matte cursor sheen (zero neon glow) */
-.surface-sheen {
+/* Crisp zero-glow mechanical developer frame (CAD corner registration ticks) */
+.dev-frame {
   position: relative;
-  overflow: hidden;
 }
 
-.surface-sheen::after {
+.dev-frame::before,
+.dev-frame::after {
   content: '';
   position: absolute;
-  inset: 0;
+  width: 9px;
+  height: 9px;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    var(--sheen-color),
-    transparent 65%
-  );
-  transition: opacity 0.3s ease;
-  z-index: 1;
+  z-index: 4;
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s var(--ease-out);
 }
 
-.surface-sheen:hover::after {
+.dev-frame::before {
+  top: 4px;
+  left: 4px;
+  border-top: 1.5px solid var(--accent-signal);
+  border-left: 1.5px solid var(--accent-signal);
+  transform: translate(3px, 3px);
+}
+
+.dev-frame::after {
+  bottom: 4px;
+  right: 4px;
+  border-bottom: 1.5px solid var(--accent-signal);
+  border-right: 1.5px solid var(--accent-signal);
+  transform: translate(-3px, -3px);
+}
+
+.dev-frame:hover::before,
+.dev-frame:hover::after {
+  opacity: 0.9;
+  transform: translate(0, 0);
+}
+
+/* Note: project-row already uses ::before for its top sweep bar — apply crisp ticks only via ::after there */
+.project-row.dev-frame::before {
+  width: auto;
+  height: 2px;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  border: none;
   opacity: 1;
+  background-color: var(--accent-signal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.36s var(--ease-out);
+}
+
+.project-row.dev-frame:hover::before {
+  transform: scaleX(1);
+}
+
+.project-row.is-flagship.dev-frame::before {
+  display: none;
+}
+
+/* Active editor buffer underline sweep on file headers */
+.file-header-bar {
+  position: relative;
+}
+
+.file-header-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background-color: var(--accent-signal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.34s var(--ease-out);
+  pointer-events: none;
+}
+
+.dev-frame:hover > .file-header-bar::after,
+.repo-list-shell:hover > .file-header-bar::after {
+  transform: scaleX(1);
+}
+
+/* Spec row mechanical left rail + gentle shift (academic.record.json) */
+.profile-spec-row {
+  position: relative;
+  transition: background-color 0.16s ease;
+}
+
+.profile-spec-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--accent-signal);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.22s var(--ease-out);
+}
+
+.profile-spec-row:hover {
+  background-color: var(--bg-surface-hover);
+}
+
+.profile-spec-row:hover::before {
+  transform: scaleY(1);
+}
+
+.profile-spec-row dt,
+.profile-spec-row dd {
+  transition: color 0.16s ease, transform 0.2s var(--ease-out);
+}
+
+.profile-spec-row:hover dt {
+  color: var(--ink-primary);
+}
+
+.profile-spec-row:hover dd {
+  transform: translateX(2px);
+}
+
+/* Subtle blinking terminal underscore on README markdown headings when hovered */
+.readme-md-h::after {
+  content: '_';
+  margin-left: 0.22rem;
+  opacity: 0;
+  color: var(--accent-signal);
+  transition: opacity 0.15s ease;
+}
+
+.readme-card:hover .readme-md-h:first-child::after {
+  opacity: 1;
+  animation: cursorBlink 1s steps(1) infinite;
+}
+
+/* Domain capability cards: crisp mechanical top tick + index highlight */
+.cap-card {
+  position: relative;
+  transition: background-color 0.18s ease;
+}
+
+.cap-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--accent-signal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s var(--ease-out);
+  pointer-events: none;
+}
+
+.cap-card:hover {
+  background-color: var(--bg-surface-hover);
+}
+
+.cap-card:hover::before {
+  transform: scaleX(1);
+}
+
+.cap-chip:hover {
+  border-color: var(--rule-strong);
+  background-color: var(--bg-elevated);
+}
+
+.cap-chip:hover .tier-dot {
+  background-color: var(--accent-signal);
+  border-color: var(--accent-signal);
+}
+
+/* Honors numbered index micro-shift */
+.honors-list-dev li {
+  transition: color 0.16s ease, transform 0.18s var(--ease-out);
+}
+
+.honors-list-dev li:hover {
+  color: var(--ink-primary);
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dev-frame::before,
+  .dev-frame::after,
+  .file-header-bar::after,
+  .profile-spec-row::before,
+  .cap-card::before,
+  .profile-spec-row dd,
+  .honors-list-dev li {
+    transition: none;
+  }
+
+  .readme-card:hover .readme-md-h:first-child::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .profile-spec-row:hover dd,
+  .honors-list-dev li:hover {
+    transform: none;
+  }
 }
 
 /* ==========================================================================
@@ -4441,6 +4612,313 @@ img {
   .btn-primary:hover svg:last-child,
   .btn-secondary:hover svg:last-child,
   .btn-ghost:hover svg:last-child {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Profile README.md & academic.record.json Interactive Upgrade
+   ========================================================================== */
+
+.about-top-grid {
+  align-items: stretch;
+}
+
+.readme-card,
+.profile-spec-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.readme-body,
+.record-body {
+  flex: 1;
+}
+
+.file-header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.mini-seg {
+  display: inline-flex;
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-sharp);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+
+.mini-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.48rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mini-seg-btn + .mini-seg-btn {
+  border-left: 1px solid var(--rule-hairline);
+}
+
+.mini-seg-btn:hover {
+  color: var(--ink-primary);
+}
+
+.mini-seg-btn.is-active {
+  background-color: var(--ink-primary);
+  color: var(--ink-inverse);
+  font-weight: 500;
+}
+
+.dev-copy-btn.is-copied {
+  color: var(--accent-status);
+  border-color: color-mix(in srgb, var(--accent-status) 45%, var(--rule-hairline));
+  background-color: var(--accent-status-soft);
+}
+
+/* Inline code tokens inside README prose */
+.inline-code {
+  display: inline;
+  padding: 0.08rem 0.34rem;
+  margin-inline: 0.04rem;
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  color: var(--ink-primary);
+  background-color: var(--bg-inset);
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-sharp);
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.readme-card:hover .inline-code:hover {
+  border-color: var(--accent-signal);
+  color: var(--accent-signal);
+}
+
+.readme-prose p {
+  font-size: 0.94rem;
+  line-height: 1.74;
+  color: var(--ink-secondary);
+}
+
+.readme-md-h-sub {
+  margin-top: 1.35rem;
+}
+
+/* 3-column engineering focus pillars inside README */
+.readme-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.readme-pillar {
+  padding: 0.72rem 0.8rem;
+  background-color: var(--bg-inset);
+  border: 1px solid var(--rule-hairline);
+  border-top: 2px solid var(--rule-default);
+  border-radius: var(--radius-sm);
+  transition:
+    border-color 0.2s ease,
+    transform 0.22s var(--ease-out),
+    background-color 0.2s ease;
+}
+
+.readme-pillar.is-keyword { border-top-color: var(--syn-keyword); }
+.readme-pillar.is-string { border-top-color: var(--syn-string); }
+.readme-pillar.is-type { border-top-color: var(--syn-type); }
+
+.readme-pillar:hover {
+  transform: translateY(-2px);
+  border-color: var(--rule-medium);
+  background-color: var(--bg-surface-hover);
+}
+
+.readme-pillar-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: 0.35rem;
+}
+
+.readme-pillar.is-keyword .readme-pillar-icon { color: var(--syn-keyword); }
+.readme-pillar.is-string .readme-pillar-icon { color: var(--syn-string); }
+.readme-pillar.is-type .readme-pillar-icon { color: var(--syn-type); }
+
+.readme-pillar p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+/* Raw Markdown & JSON syntax buffers */
+.code-buffer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.26rem;
+  padding: 0.85rem 0.95rem;
+  background-color: var(--bg-inset);
+  border: 1px solid var(--rule-hairline);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  line-height: 1.62;
+  overflow-x: auto;
+}
+
+.record-json-buffer {
+  border: none;
+  border-radius: 0;
+  min-height: 100%;
+  padding: 1rem 1.05rem;
+}
+
+.code-buffer-line {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: baseline;
+  white-space: pre-wrap;
+  word-break: break-word;
+  animation: lineReveal 0.26s var(--ease-out) both;
+}
+
+/* Academic record formatted enhancements */
+.record-tz-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.45rem;
+  padding: 0.06rem 0.36rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+  background-color: var(--bg-inset);
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-sharp);
+  vertical-align: middle;
+}
+
+.record-status-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--accent-status);
+  font-size: 0.8rem;
+}
+
+.honors-list-dev {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.honors-list-dev li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 0.4rem;
+  align-items: baseline;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.honor-idx {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--accent-signal);
+  font-weight: 600;
+}
+
+.record-orcid-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Capabilities live count pill & animated chip response */
+.capabilities-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.capabilities-count-badge {
+  padding: 0.08rem 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--accent-signal);
+  background-color: var(--accent-signal-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-signal) 30%, transparent);
+  border-radius: 999px;
+}
+
+.cap-chip {
+  transition:
+    opacity 0.24s ease,
+    transform 0.22s var(--ease-out),
+    border-color 0.16s ease,
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.cap-chip.is-dimmed {
+  opacity: 0.22;
+  transform: scale(0.96);
+}
+
+.cap-card:hover .cap-code {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Responsive tweaks for Profile section */
+@media (max-width: 980px) {
+  .readme-pillars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .copy-label-hide-xs {
+    display: none;
+  }
+
+  .file-header-bar {
+    padding: 0.55rem 0.75rem;
+  }
+
+  .file-header-path {
+    font-size: 0.66rem;
+  }
+
+  .mini-seg-btn {
+    padding: 0.16rem 0.4rem;
+    font-size: 0.62rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-buffer-line {
+    animation: none;
+  }
+
+  .readme-pillar:hover,
+  .cap-chip.is-dimmed {
     transform: none;
   }
 }

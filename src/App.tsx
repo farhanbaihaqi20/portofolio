@@ -122,7 +122,7 @@ export default function App() {
         <ProjectsSection onInspectProject={handleInspectProject} onNotify={notify} />
         <CertificatesSection onInspectCertificate={handleInspectCertificate} onNotify={notify} />
         <ExperienceSection />
-        <AboutSection />
+        <AboutSection onNotify={notify} />
         <ContactFooter theme={theme} onNotify={notify} />
       </main>
 

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { profile } from '../content/profile';
 import { THEME_LABELS, type ThemeMode } from '../hooks/useTheme';
-import { trackPointer } from '../utils/pointer';
 import { Reveal } from './Reveal';
 
 interface ContactFooterProps {
@@ -77,7 +76,7 @@ export function ContactFooter({ theme, onNotify }: ContactFooterProps) {
           </Reveal>
 
           <Reveal delay={60}>
-            <div className="dispatch-sheet">
+            <div className="dispatch-sheet dev-frame">
               <div className="file-header-bar">
                 <span className="file-header-path">
                   <span className="dossier-file-dot" aria-hidden="true" />
@@ -128,8 +127,7 @@ export function ContactFooter({ theme, onNotify }: ContactFooterProps) {
                     href={ch.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="channel-tile surface-sheen"
-                    onMouseMove={trackPointer}
+                    className="channel-tile"
                   >
                     <div className="channel-tile-top">
                       <span className="channel-code">{ch.code}</span>
