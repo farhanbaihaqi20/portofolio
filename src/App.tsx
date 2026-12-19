@@ -4,22 +4,40 @@ import { CertificateLightbox } from './components/CertificateLightbox';
 import { CertificatesSection } from './components/CertificatesSection';
 import { CommandPalette } from './components/CommandPalette';
 import { ContactFooter } from './components/ContactFooter';
+import { CvPage } from './components/CvPage';
 import { ExperienceSection } from './components/ExperienceSection';
 import { HeroDossier } from './components/HeroDossier';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ProjectWorkbenchModal } from './components/ProjectWorkbenchModal';
 import { TerminalToast } from './components/TerminalToast';
 import { TopBar } from './components/TopBar';
-import type { CertificateItem, ProjectItem } from './content/types';
+import type { CertificateItem, CvLang, ProjectItem } from './content/types';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { THEME_LABELS, useTheme, type ThemeMode } from './hooks/useTheme';
 
 const TRACKED_SECTIONS = ['projects', 'credentials', 'experience', 'about', 'contact'];
 
+function parseCvRoute(hash: string): { isCv: boolean; lang: CvLang } {
+  const normalized = hash.toLowerCase();
+  if (normalized.startsWith('#/cv') || normalized === '#cv') {
+    const queryIdx = normalized.indexOf('?');
+    if (queryIdx !== -1) {
+      const params = new URLSearchParams(normalized.slice(queryIdx + 1));
+      const langParam = params.get('lang');
+      if (langParam === 'id') return { isCv: true, lang: 'id' };
+    }
+    return { isCv: true, lang: 'en' };
+  }
+  return { isCv: false, lang: 'en' };
+}
+
 export default function App() {
   const { theme, setTheme, toggleTheme } = useTheme();
   const [activeSection, setActiveSection] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [cvRoute, setCvRoute] = useState<{ isCv: boolean; lang: CvLang }>(() =>
+    typeof window !== 'undefined' ? parseCvRoute(window.location.hash) : { isCv: false, lang: 'en' },
+  );
   const [toast, setToast] = useState<{ message: string; kind: 'info' | 'success'; id: number } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -48,6 +66,46 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const syncRoute = () => {
+      setCvRoute(parseCvRoute(window.location.hash));
+    };
+    window.addEventListener('hashchange', syncRoute);
+    return () => window.removeEventListener('hashchange', syncRoute);
+  }, []);
+
+  const handleOpenCv = useCallback((lang: CvLang = 'en') => {
+    const targetHash = `#/cv?lang=${lang}`;
+    window.location.hash = targetHash;
+    setCvRoute({ isCv: true, lang });
+  }, []);
+
+  const handleChangeCvLang = useCallback(
+    (nextLang: CvLang) => {
+      window.history.replaceState(null, '', `#/cv?lang=${nextLang}`);
+      setCvRoute({ isCv: true, lang: nextLang });
+      notify(`cv lang -> ${nextLang.toUpperCase()}`, 'info');
+    },
+    [notify],
+  );
+
+  const handleCloseCv = useCallback(() => {
+    window.location.hash = '';
+    setCvRoute((prev) => ({ ...prev, isCv: false }));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    if (!cvRoute.isCv || paletteOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleCloseCv();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cvRoute.isCv, paletteOpen, handleCloseCv]);
+
   const handleToggleTheme = useCallback(() => {
     const order: ThemeMode[] = ['charcoal', 'dimmed', 'paper'];
     const next = order[(order.indexOf(theme) + 1) % order.length];
@@ -67,6 +125,7 @@ export default function App() {
   useKeyboardShortcuts({ onOpenPalette: openPalette, onToggleTheme: handleToggleTheme });
 
   useEffect(() => {
+    if (cvRoute.isCv) return;
     let rafId = 0;
     const updateActiveSection = () => {
       rafId = 0;
@@ -98,7 +157,7 @@ export default function App() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [cvRoute.isCv]);
 
   const handleInspectProject = useCallback((project: ProjectItem, initialTab: 'live' | 'spec') => {
     setInspectedProject({ project, initialTab });
@@ -111,20 +170,30 @@ export default function App() {
   return (
     <>
       <TopBar
-        activeSection={activeSection}
+        activeSection={cvRoute.isCv ? 'cv' : activeSection}
         theme={theme}
         onToggleTheme={handleToggleTheme}
         onOpenPalette={() => setPaletteOpen(true)}
+        onOpenCv={() => handleOpenCv(cvRoute.isCv ? cvRoute.lang : 'en')}
       />
 
-      <main>
-        <HeroDossier onNotify={notify} />
-        <ProjectsSection onInspectProject={handleInspectProject} onNotify={notify} />
-        <CertificatesSection onInspectCertificate={handleInspectCertificate} onNotify={notify} />
-        <ExperienceSection />
-        <AboutSection onNotify={notify} />
-        <ContactFooter theme={theme} onNotify={notify} />
-      </main>
+      {cvRoute.isCv ? (
+        <CvPage
+          lang={cvRoute.lang}
+          onChangeLang={handleChangeCvLang}
+          onBack={handleCloseCv}
+          onNotify={notify}
+        />
+      ) : (
+        <main>
+          <HeroDossier onNotify={notify} onOpenCv={handleOpenCv} />
+          <ProjectsSection onInspectProject={handleInspectProject} onNotify={notify} />
+          <CertificatesSection onInspectCertificate={handleInspectCertificate} onNotify={notify} />
+          <ExperienceSection />
+          <AboutSection onNotify={notify} />
+          <ContactFooter theme={theme} onNotify={notify} onOpenCv={handleOpenCv} />
+        </main>
+      )}
 
       {inspectedProject && (
         <ProjectWorkbenchModal
@@ -151,12 +220,18 @@ export default function App() {
           onSetTheme={handleSetTheme}
           onInspectProject={handleInspectProject}
           onInspectCertificate={handleInspectCertificate}
+          onOpenCv={handleOpenCv}
           onNotify={notify}
           onClose={() => setPaletteOpen(false)}
         />
       )}
 
-      <TerminalToast key={toast?.id ?? 'idle'} message={toast?.message ?? null} kind={toast?.kind} />
+      <TerminalToast
+        key={toast?.id ?? 'idle'}
+        message={toast?.message ?? null}
+        kind={toast?.kind}
+        liftMobile={cvRoute.isCv}
+      />
     </>
   );
 }

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Check, Copy, FileText, Terminal } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, Check, Copy, Download, FileText, Terminal } from 'lucide-react';
 import { certificates, projects } from '../content';
 import { experience } from '../content/experience';
 import { profile } from '../content/profile';
+import type { CvLang } from '../content/types';
 import { ScrambleText } from './ScrambleText';
 
 const KINETIC_INTERVAL_MS = 3400;
@@ -26,13 +27,34 @@ type ConsoleTab = 'now' | 'stack' | 'ping';
 
 interface HeroDossierProps {
   onNotify?: (message: string, kind?: 'info' | 'success') => void;
+  onOpenCv?: (lang?: CvLang) => void;
 }
 
-export function HeroDossier({ onNotify }: HeroDossierProps) {
+export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
   const [modeIndex, setModeIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('now');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [dlMenuOpen, setDlMenuOpen] = useState(false);
+  const dlMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!dlMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (dlMenuRef.current && !dlMenuRef.current.contains(e.target as Node)) {
+        setDlMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDlMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [dlMenuOpen]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -102,28 +124,86 @@ export function HeroDossier({ onNotify }: HeroDossierProps) {
           <p className="hero-sub reveal reveal-d2">{profile.subheadline}</p>
 
           <div className="hero-actions reveal reveal-d2">
-            <a href="#projects" className="btn-primary">
+            <a href="#projects" className="btn-primary hero-action-btn">
               <span>Inspect Projects</span>
               <ArrowDownRight size={15} strokeWidth={1.75} />
             </a>
-            <a href="#credentials" className="btn-secondary">
+            <a href="#credentials" className="btn-secondary hero-action-btn">
               <span>Certificates ({certificates.length})</span>
             </a>
+            {profile.cvFiles && (
+              <div className="hero-cv-group" ref={dlMenuRef}>
+                <button
+                  type="button"
+                  className="btn-secondary hero-action-btn hero-cv-view"
+                  onClick={() => onOpenCv?.('en')}
+                  title="Open live CV viewer (EN / ID)"
+                >
+                  <FileText size={14} strokeWidth={1.75} />
+                  <span>CV</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn-secondary hero-action-btn hero-cv-dl${dlMenuOpen ? ' is-open' : ''}`}
+                  onClick={() => setDlMenuOpen((prev) => !prev)}
+                  aria-expanded={dlMenuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Download CV PDF (choose EN or ID)"
+                  title="Download CV PDF (EN / ID)"
+                >
+                  <Download size={14} strokeWidth={1.8} />
+                </button>
+
+                {dlMenuOpen && (
+                  <div className="cv-dl-popover view-swap" role="menu" aria-label="Choose CV language">
+                    <div className="cv-dl-popover-head">
+                      <span className="syn-k">$</span> download cv --lang
+                    </div>
+                    <a
+                      role="menuitem"
+                      href={profile.cvFiles.en}
+                      download="Farhan-Baihaqi-CV-EN.pdf"
+                      className="cv-dl-item"
+                      onClick={() => {
+                        setDlMenuOpen(false);
+                        onNotify?.('downloading Farhan-Baihaqi-CV-EN.pdf', 'info');
+                      }}
+                    >
+                      <span className="cv-dl-item-left">
+                        <span className="cv-dl-code">EN</span>
+                        <span>English</span>
+                      </span>
+                      <span className="cv-dl-ext">.pdf ↓</span>
+                    </a>
+                    <a
+                      role="menuitem"
+                      href={profile.cvFiles.id}
+                      download="Farhan-Baihaqi-CV-ID.pdf"
+                      className="cv-dl-item"
+                      onClick={() => {
+                        setDlMenuOpen(false);
+                        onNotify?.('downloading Farhan-Baihaqi-CV-ID.pdf', 'info');
+                      }}
+                    >
+                      <span className="cv-dl-item-left">
+                        <span className="cv-dl-code">ID</span>
+                        <span>Indonesia</span>
+                      </span>
+                      <span className="cv-dl-ext">.pdf ↓</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
             <a
               href={profile.socials.github}
               target="_blank"
               rel="noreferrer"
-              className="btn-ghost"
+              className="btn-ghost hero-action-btn"
             >
               <span>GitHub</span>
               <ArrowUpRight size={14} strokeWidth={1.75} />
             </a>
-            {profile.cvUrl && (
-              <a href={profile.cvUrl} target="_blank" rel="noreferrer" className="btn-ghost">
-                <FileText size={14} strokeWidth={1.75} />
-                <span>CV PDF</span>
-              </a>
-            )}
           </div>
 
           <div className="dev-console reveal reveal-d3">

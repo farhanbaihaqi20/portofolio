@@ -1,4 +1,4 @@
-import { Command, Contrast, Moon, Search, Sun } from 'lucide-react';
+import { Command, Contrast, FileText, Moon, Search, Sun } from 'lucide-react';
 import { profile } from '../content/profile';
 import { useLiveClock } from '../hooks/useLiveClock';
 import { useScrollProgress } from '../hooks/useScrollProgress';
@@ -9,6 +9,7 @@ interface TopBarProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onOpenPalette: () => void;
+  onOpenCv: () => void;
 }
 
 const NAV_ITEMS = [
@@ -19,9 +20,10 @@ const NAV_ITEMS = [
   { id: 'contact', idx: '05', label: 'Contact', shortLabel: 'ping' },
 ];
 
-export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: TopBarProps) {
+export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette, onOpenCv }: TopBarProps) {
   const clock = useLiveClock(profile.timezone);
   const progress = useScrollProgress();
+  const isCvOpen = activeSection === 'cv';
 
   return (
     <header className="topbar">
@@ -53,6 +55,17 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: T
             <span>SMG</span>
             <span>{clock || 'WIB'}</span>
           </span>
+
+          <button
+            type="button"
+            className={`util-btn cv-topbar-btn${isCvOpen ? ' is-active' : ''}`}
+            onClick={onOpenCv}
+            aria-label="Open live CV viewer (EN / ID)"
+            title="View & Download CV (EN / ID)"
+          >
+            <FileText size={13} strokeWidth={1.75} />
+            <span>CV</span>
+          </button>
 
           <button
             type="button"
@@ -88,20 +101,22 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette }: T
         </div>
       </div>
 
-      <nav className="mobile-subnav" aria-label="Mobile section navigation">
-        <div className="container mobile-subnav-inner">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={`mobile-nav-pill${activeSection === item.id ? ' is-active' : ''}`}
-            >
-              <span className="mobile-nav-idx">{item.idx}</span>
-              <span>{item.shortLabel}</span>
-            </a>
-          ))}
-        </div>
-      </nav>
+      {!isCvOpen && (
+        <nav className="mobile-subnav" aria-label="Mobile section navigation">
+          <div className="container mobile-subnav-inner">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`mobile-nav-pill${activeSection === item.id ? ' is-active' : ''}`}
+              >
+                <span className="mobile-nav-idx">{item.idx}</span>
+                <span>{item.shortLabel}</span>
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
 
       <div className="scroll-progress-track" aria-hidden="true">
         <div

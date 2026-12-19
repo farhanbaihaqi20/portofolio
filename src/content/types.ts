@@ -83,6 +83,13 @@ export interface SkillGroup {
   items: SkillItem[];
 }
 
+export type CvLang = 'en' | 'id';
+
+export interface CvFiles {
+  en: string;
+  id: string;
+}
+
 export interface ProfileData {
   name: string;
   monogram: string;
@@ -99,6 +106,7 @@ export interface ProfileData {
   email: string;
   photo: string;
   cvUrl?: string;
+  cvFiles?: CvFiles;
   nowSummary: string;
   bio: string[];
   honors: string[];

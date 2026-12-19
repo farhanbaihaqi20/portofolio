@@ -16,7 +16,11 @@ export const profile: ProfileData = {
   availability: 'Open to internships & technical collaborations',
   email: 'farhanbaihaqi20@students.unnes.ac.id',
   photo: '/photo.jpeg',
-  cvUrl: '',
+  cvUrl: '/cv/Farhan-Baihaqi-CV-EN.pdf',
+  cvFiles: {
+    en: '/cv/Farhan-Baihaqi-CV-EN.pdf',
+    id: '/cv/Farhan-Baihaqi-CV-ID.pdf',
+  },
   nowSummary:
     'Working on MyKuliahLife PWA, building MindSpace for TECHCOMFEST 2027, keeping UNNES Lost & Found running, and practicing cyber security through CTF labs and Linux log analysis.',
   bio: [

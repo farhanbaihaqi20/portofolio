@@ -128,6 +128,8 @@ function validateProjects() {
 }
 
 checkPublicAsset('/photo.jpeg', 'profile.photo');
+checkPublicAsset('/cv/Farhan-Baihaqi-CV-EN.pdf', 'profile.cvFiles.en');
+checkPublicAsset('/cv/Farhan-Baihaqi-CV-ID.pdf', 'profile.cvFiles.id');
 const certCount = validateCertificates();
 const projectCount = validateProjects();
 

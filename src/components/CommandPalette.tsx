@@ -6,7 +6,9 @@ import {
   BookMarked,
   Contrast,
   Copy,
+  Download,
   ExternalLink,
+  FileText,
   Moon,
   Search,
   Sun,
@@ -14,7 +16,7 @@ import {
 } from 'lucide-react';
 import { certificates, projects } from '../content';
 import { profile } from '../content/profile';
-import type { CertificateItem, ProjectItem } from '../content/types';
+import type { CertificateItem, CvLang, ProjectItem } from '../content/types';
 import { THEME_LABELS, type ThemeMode } from '../hooks/useTheme';
 
 interface CommandPaletteProps {
@@ -22,6 +24,7 @@ interface CommandPaletteProps {
   onSetTheme: (next: ThemeMode) => void;
   onInspectProject: (project: ProjectItem, tab: 'live' | 'spec') => void;
   onInspectCertificate: (index: number, list: CertificateItem[]) => void;
+  onOpenCv: (lang?: CvLang) => void;
   onNotify?: (message: string, kind?: 'info' | 'success') => void;
   onClose: () => void;
 }
@@ -42,6 +45,7 @@ export function CommandPalette({
   onSetTheme,
   onInspectProject,
   onInspectCertificate,
+  onOpenCv,
   onNotify,
   onClose,
 }: CommandPaletteProps) {
@@ -102,6 +106,66 @@ export function CommandPalette({
         icon: <ArrowRight size={13} strokeWidth={1.75} />,
         run: () => jumpTo('#contact'),
       },
+      {
+        id: 'cv-view-en',
+        group: 'CV / Resume',
+        label: 'Open Live CV (English)',
+        hint: '#/cv?lang=en',
+        keywords: 'cv resume english eng pdf view live',
+        icon: <FileText size={13} strokeWidth={1.75} />,
+        run: () => {
+          onOpenCv('en');
+          onClose();
+        },
+      },
+      {
+        id: 'cv-view-id',
+        group: 'CV / Resume',
+        label: 'Open Live CV (Bahasa Indonesia)',
+        hint: '#/cv?lang=id',
+        keywords: 'cv resume indonesia indo id pdf view live',
+        icon: <FileText size={13} strokeWidth={1.75} />,
+        run: () => {
+          onOpenCv('id');
+          onClose();
+        },
+      },
+      ...(profile.cvFiles
+        ? [
+            {
+              id: 'cv-dl-en',
+              group: 'CV / Resume',
+              label: 'Download CV (EN PDF)',
+              hint: 'download',
+              keywords: 'download cv resume english pdf',
+              icon: <Download size={13} strokeWidth={1.75} />,
+              run: () => {
+                const a = document.createElement('a');
+                a.href = profile.cvFiles!.en;
+                a.download = 'Farhan-Baihaqi-CV-EN.pdf';
+                a.click();
+                onNotify?.('downloading Farhan-Baihaqi-CV-EN.pdf', 'info');
+                onClose();
+              },
+            },
+            {
+              id: 'cv-dl-id',
+              group: 'CV / Resume',
+              label: 'Download CV (ID PDF)',
+              hint: 'download',
+              keywords: 'download cv resume indonesia pdf',
+              icon: <Download size={13} strokeWidth={1.75} />,
+              run: () => {
+                const a = document.createElement('a');
+                a.href = profile.cvFiles!.id;
+                a.download = 'Farhan-Baihaqi-CV-ID.pdf';
+                a.click();
+                onNotify?.('downloading Farhan-Baihaqi-CV-ID.pdf', 'info');
+                onClose();
+              },
+            },
+          ]
+        : []),
       {
         id: 'theme-charcoal',
         group: 'Theme',
@@ -201,7 +265,7 @@ export function CommandPalette({
     ];
 
     return items;
-  }, [theme, onSetTheme, onInspectProject, onInspectCertificate, onNotify, onClose]);
+  }, [theme, onSetTheme, onInspectProject, onInspectCertificate, onOpenCv, onNotify, onClose]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

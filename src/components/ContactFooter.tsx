@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Check, Copy, Download, FileText, Mail } from 'lucide-react';
 import { profile } from '../content/profile';
+import type { CvLang } from '../content/types';
 import { THEME_LABELS, type ThemeMode } from '../hooks/useTheme';
 import { Reveal } from './Reveal';
 
 interface ContactFooterProps {
   theme: ThemeMode;
   onNotify?: (message: string, kind?: 'info' | 'success') => void;
+  onOpenCv?: (lang?: CvLang) => void;
 }
 
-export function ContactFooter({ theme, onNotify }: ContactFooterProps) {
+export function ContactFooter({ theme, onNotify, onOpenCv }: ContactFooterProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -117,6 +119,38 @@ export function ContactFooter({ theme, onNotify }: ContactFooterProps) {
                       <ArrowUpRight size={13} strokeWidth={1.75} />
                     </a>
                   </div>
+
+                  {profile.cvFiles && (
+                    <div className="dispatch-cv-strip">
+                      <button
+                        type="button"
+                        className="inline-link font-mono"
+                        onClick={() => onOpenCv?.('en')}
+                      >
+                        <FileText size={12} strokeWidth={1.75} />
+                        <span>View CV (EN / ID)</span>
+                      </button>
+                      <span className="dispatch-cv-sep" aria-hidden="true">·</span>
+                      <a
+                        href={profile.cvFiles.en}
+                        download="Farhan-Baihaqi-CV-EN.pdf"
+                        className="dispatch-cv-dl font-mono"
+                        onClick={() => onNotify?.('downloading Farhan-Baihaqi-CV-EN.pdf', 'info')}
+                      >
+                        <Download size={11} strokeWidth={1.75} />
+                        <span>EN.pdf</span>
+                      </a>
+                      <a
+                        href={profile.cvFiles.id}
+                        download="Farhan-Baihaqi-CV-ID.pdf"
+                        className="dispatch-cv-dl font-mono"
+                        onClick={() => onNotify?.('downloading Farhan-Baihaqi-CV-ID.pdf', 'info')}
+                      >
+                        <Download size={11} strokeWidth={1.75} />
+                        <span>ID.pdf</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
 

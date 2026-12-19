@@ -140,7 +140,7 @@ img {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 60;
   height: var(--topbar-height);
   background-color: color-mix(in srgb, var(--bg-canvas) 92%, transparent);
   backdrop-filter: blur(8px);
@@ -593,6 +593,8 @@ img {
 }
 
 .hero-actions {
+  position: relative;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2935,6 +2937,8 @@ img {
 
 /* Interactive Mini Dev Console in Hero */
 .dev-console {
+  position: relative;
+  z-index: 1;
   border: 1px solid var(--rule-hairline);
   background-color: var(--bg-surface);
   max-width: 100%;
@@ -4444,6 +4448,10 @@ img {
     max-width: none;
     justify-content: flex-start;
   }
+
+  .term-toast.is-lifted {
+    bottom: 4.85rem;
+  }
 }
 
 /* Staggered terminal line entrance on dev-console tab switches */
@@ -4920,5 +4928,622 @@ img {
   .readme-pillar:hover,
   .cap-chip.is-dimmed {
     transform: none;
+  }
+}
+
+/* ==========================================================================
+   CV Entry Points (TopBar, Hero, Contact) & Live Bilingual CV Viewer (#/cv)
+   ========================================================================== */
+
+/* TopBar compact CV button */
+.cv-topbar-btn.is-active {
+  border-color: var(--accent-signal);
+  color: var(--accent-signal);
+  background-color: var(--accent-signal-soft);
+}
+
+/* Unified Hero action height & rhythm */
+.hero-action-btn {
+  height: 36px;
+  padding: 0 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hero dual CV action group: View CV + language-picker download popover */
+.hero-cv-group {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  z-index: 20;
+}
+
+.hero-cv-view {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-inline: 0.85rem;
+}
+
+.hero-cv-dl {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  margin-left: -1px;
+  padding-inline: 0.62rem;
+  color: var(--ink-secondary);
+}
+
+.hero-cv-dl:hover,
+.hero-cv-dl.is-open {
+  position: relative;
+  z-index: 2;
+  color: var(--accent-signal);
+  border-color: var(--accent-signal);
+  background-color: var(--bg-surface-hover);
+}
+
+.hero-cv-view:hover {
+  position: relative;
+  z-index: 2;
+}
+
+/* Minimal dev-style language picker popover for CV download */
+.cv-dl-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 196px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--bevel-top), var(--shadow-card-hover);
+  overflow: hidden;
+  z-index: 50;
+}
+
+.cv-dl-popover-head {
+  padding: 0.42rem 0.68rem;
+  background-color: var(--bg-inset);
+  border-bottom: 1px solid var(--rule-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.cv-dl-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.68rem;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--ink-primary);
+  border-bottom: 1px solid var(--rule-hairline);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.cv-dl-item:last-child {
+  border-bottom: none;
+}
+
+.cv-dl-item:hover {
+  background-color: var(--bg-surface-hover);
+}
+
+.cv-dl-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+}
+
+.cv-dl-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 0.08rem 0.28rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--accent-signal);
+  background-color: var(--accent-signal-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-signal) 30%, transparent);
+  border-radius: var(--radius-sharp);
+}
+
+.cv-dl-ext {
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  transition: color 0.14s ease, transform 0.16s var(--ease-out);
+}
+
+.cv-dl-item:hover .cv-dl-ext {
+  color: var(--accent-status);
+  transform: translateY(1px);
+}
+
+@media (max-width: 520px) {
+  .cv-dl-popover {
+    left: 0;
+    right: auto;
+  }
+}
+
+/* Contact dispatch CV strip */
+.dispatch-cv-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  margin-top: 0.45rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--rule-hairline);
+  font-size: 0.72rem;
+}
+
+.dispatch-cv-sep {
+  color: var(--rule-medium);
+}
+
+.dispatch-cv-dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.12rem 0.4rem;
+  color: var(--ink-secondary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-sharp);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.dispatch-cv-dl:hover {
+  border-color: var(--accent-signal);
+  color: var(--accent-signal);
+}
+
+/* Dedicated Live CV Page (#/cv) */
+.cv-page {
+  min-height: calc(100vh - var(--topbar-height));
+  display: flex;
+  flex-direction: column;
+  background-color: var(--mat-bg);
+}
+
+.cv-toolbar {
+  position: sticky;
+  top: var(--topbar-height);
+  z-index: 50;
+  background-color: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule-default);
+}
+
+.cv-toolbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding-block: 0.62rem;
+}
+
+.cv-toolbar-left,
+.cv-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.cv-file-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-primary);
+}
+
+.cv-filename {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-file-tag {
+  padding: 0.08rem 0.42rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  background-color: var(--bg-inset);
+  border: 1px solid var(--rule-hairline);
+  border-radius: var(--radius-sharp);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* High-visibility Download PDF button (still crisp dev aesthetic) */
+.btn-cv-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 32px;
+  padding: 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--accent-on-signal);
+  background-color: var(--accent-signal);
+  border: 1px solid var(--accent-signal);
+  border-radius: var(--radius-sharp);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.btn-cv-download:hover {
+  background-color: var(--accent-signal-hover);
+  border-color: var(--accent-signal-hover);
+}
+
+.btn-cv-download:active {
+  transform: translateY(1px);
+}
+
+.cv-stage {
+  flex: 1;
+  padding-block: 1.5rem 3.5rem;
+}
+
+.cv-stage-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.cv-status-bar {
+  width: 100%;
+  max-width: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.cv-status-cmd {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-status-sep {
+  margin-inline: 0.45rem;
+  opacity: 0.5;
+}
+
+.cv-status-hint {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Crisp ATS-faithful A4 Sheet Preview */
+.cv-sheet-frame {
+  width: 100%;
+  max-width: 820px;
+  padding: 6px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--bevel-top), var(--shadow-modal);
+}
+
+.cv-sheet-a4 {
+  background-color: #FFFFFF;
+  color: #111111;
+  padding: clamp(1.35rem, 4.5vw, 2.65rem) clamp(1.15rem, 4.5vw, 2.85rem);
+  font-family: 'IBM Plex Sans', Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.44;
+  border-radius: 3px;
+}
+
+.cv-sheet-a4 a {
+  color: #111111;
+  text-decoration: underline;
+  text-decoration-color: rgba(17, 17, 17, 0.28);
+  text-underline-offset: 2px;
+}
+
+.cv-sheet-a4 a:hover {
+  text-decoration-color: #111111;
+}
+
+.cv-a4-header {
+  text-align: center;
+  margin-bottom: 1.05rem;
+}
+
+.cv-a4-name {
+  margin: 0 0 0.2rem;
+  font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  color: #000000;
+}
+
+.cv-a4-subtitle {
+  margin: 0 0 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #1f1f1f;
+}
+
+.cv-a4-contact,
+.cv-a4-links {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+  color: #2b2b2b;
+  overflow-wrap: anywhere;
+}
+
+.cv-a4-section {
+  margin-bottom: 0.92rem;
+}
+
+.cv-a4-section-last {
+  margin-bottom: 0;
+}
+
+.cv-a4-h2 {
+  margin: 0 0 0.42rem;
+  padding-bottom: 0.18rem;
+  border-bottom: 1.25px solid #111111;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.cv-a4-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 0.75rem;
+  font-size: 0.86rem;
+  color: #000000;
+}
+
+.cv-a4-row > span {
+  font-size: 0.8rem;
+  color: #222222;
+  white-space: nowrap;
+}
+
+.cv-a4-degree {
+  margin: 0.08rem 0 0.12rem;
+  font-style: italic;
+  font-size: 0.84rem;
+  color: #222222;
+}
+
+.cv-a4-p {
+  margin: 0.16rem 0;
+  font-size: 0.84rem;
+  color: #1c1c1c;
+}
+
+.cv-a4-skill {
+  margin: 0.18rem 0;
+}
+
+.cv-a4-item {
+  margin-bottom: 0.56rem;
+}
+
+.cv-a4-item:last-child {
+  margin-bottom: 0;
+}
+
+.cv-a4-list {
+  margin: 0.22rem 0 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  font-size: 0.84rem;
+  color: #1c1c1c;
+}
+
+/* Original PDF iframe container */
+.cv-pdf-shell {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  width: 100%;
+  max-width: 960px;
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+  box-shadow: var(--bevel-top), var(--shadow-modal);
+}
+
+.cv-pdf-viewport {
+  height: min(78vh, 880px);
+  background-color: var(--bg-inset);
+}
+
+.cv-pdf-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background-color: #FFFFFF;
+}
+
+.cv-pdf-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.72rem 1rem;
+  background-color: var(--bg-inset);
+  border-top: 1px solid var(--rule-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-secondary);
+}
+
+/* Mobile Sticky Bottom Action Dock (hidden on desktop) */
+.cv-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .cv-util-hide-md,
+  .cv-file-tag {
+    display: none;
+  }
+
+  .cv-toolbar {
+    top: var(--topbar-height);
+  }
+}
+
+@media (max-width: 720px) {
+  .cv-util-hide-sm,
+  .cv-download-desktop,
+  .cv-status-hint,
+  .cv-lang-seg {
+    display: none;
+  }
+
+  .cv-toolbar-inner {
+    padding-block: 0.52rem;
+    gap: 0.5rem;
+  }
+
+  .cv-back-btn span {
+    display: none;
+  }
+
+  .cv-back-btn {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .cv-filename {
+    font-size: 0.66rem;
+    max-width: 145px;
+  }
+
+  .cv-stage {
+    padding-block: 1rem 5.5rem;
+  }
+
+  .cv-status-bar {
+    font-size: 0.64rem;
+  }
+
+  .cv-sheet-frame {
+    padding: 4px;
+  }
+
+  .cv-sheet-a4 {
+    padding: 1.15rem 1rem;
+    font-size: 12px;
+  }
+
+  .cv-a4-row {
+    flex-direction: column;
+    gap: 0.06rem;
+  }
+
+  .cv-mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    background-color: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--rule-default);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.22);
+  }
+
+  .cv-dock-lang .mini-seg-btn {
+    padding: 0.44rem 0.72rem;
+    font-size: 0.72rem;
+  }
+
+  .cv-dock-download {
+    flex: 1;
+    height: 36px;
+    font-size: 0.76rem;
+  }
+
+  .cv-topbar-btn span {
+    font-size: 0.66rem;
+  }
+}
+
+/* Clean 1-page A4 print stylesheet */
+@media print {
+  .topbar,
+  .cv-toolbar,
+  .cv-status-bar,
+  .cv-mobile-dock,
+  .term-toast,
+  body::before {
+    display: none !important;
+  }
+
+  body,
+  .cv-page,
+  .cv-stage {
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .cv-stage-inner,
+  .cv-sheet-frame {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+  }
+
+  .cv-sheet-frame::before,
+  .cv-sheet-frame::after {
+    display: none !important;
+  }
+
+  .cv-sheet-a4 {
+    padding: 12mm 14mm !important;
+    font-size: 10pt !important;
   }
 }
