@@ -25,20 +25,27 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette, onO
   const clock = useLiveClock(profile.timezone);
   const progress = useScrollProgress();
   const isCvOpen = activeSection === 'cv';
-  const mobileSubnavRef = useRef<HTMLDivElement>(null);
+  const mobileSubnavRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!activeSection || isCvOpen) return;
     const container = mobileSubnavRef.current;
     if (!container) return;
+    if (container.scrollWidth <= container.clientWidth + 1) return;
     const activePill = container.querySelector<HTMLElement>('.mobile-nav-pill.is-active');
     if (!activePill) return;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    activePill.scrollIntoView({
-      behavior: prefersReduced ? 'auto' : 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
+
+    const pillLeft = activePill.offsetLeft;
+    const pillRight = pillLeft + activePill.offsetWidth;
+    const viewLeft = container.scrollLeft;
+    const viewRight = viewLeft + container.clientWidth;
+
+    // Update only the horizontal strip's scrollLeft without calling scrollIntoView(),
+    // which interrupts window smooth scrolling on iOS Safari and mobile browsers.
+    if (pillLeft < viewLeft || pillRight > viewRight) {
+      const targetLeft = pillLeft - (container.clientWidth - activePill.offsetWidth) / 2;
+      container.scrollLeft = Math.max(0, targetLeft);
+    }
   }, [activeSection, isCvOpen]);
 
   return (
@@ -119,8 +126,8 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette, onO
       </div>
 
       {!isCvOpen && (
-        <nav className="mobile-subnav" aria-label="Mobile section navigation">
-          <div className="container mobile-subnav-inner" ref={mobileSubnavRef}>
+        <nav className="mobile-subnav" aria-label="Mobile section navigation" ref={mobileSubnavRef}>
+          <div className="container mobile-subnav-inner">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}

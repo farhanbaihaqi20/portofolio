@@ -3486,6 +3486,7 @@ img {
 
 /* Mobile sticky quick-jump section strip */
 .mobile-subnav {
+  position: relative;
   background-color: color-mix(in srgb, var(--bg-inset) 95%, transparent);
   border-top: 1px solid var(--rule-hairline);
   border-bottom: 1px solid var(--rule-hairline);
