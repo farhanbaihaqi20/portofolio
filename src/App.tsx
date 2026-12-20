@@ -206,6 +206,7 @@ export default function App() {
         <ProjectWorkbenchModal
           project={inspectedProject.project}
           initialTab={inspectedProject.initialTab}
+          onNotify={notify}
           onClose={() => setInspectedProject(null)}
         />
       )}

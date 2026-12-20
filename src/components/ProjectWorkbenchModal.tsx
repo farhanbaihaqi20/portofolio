@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
+  AppWindow,
   ArrowUpRight,
+  Check,
   Code2,
-  ExternalLink,
+  Copy,
   FileText,
   Globe,
   Layers,
+  Lock,
   Monitor,
   RefreshCw,
   ShieldCheck,
@@ -20,12 +23,43 @@ import { useDialogFocus } from '../hooks/useDialogFocus';
 interface ProjectWorkbenchModalProps {
   project: ProjectItem;
   initialTab: 'live' | 'spec';
+  onNotify?: (message: string, kind?: 'info' | 'success') => void;
   onClose: () => void;
+}
+
+function getRepoSlug(repoUrl: string): string {
+  return repoUrl
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+    .replace(/\.git$/, '')
+    .replace(/\/$/, '');
+}
+
+function getShortScreenLabel(label: string): string {
+  return label
+    .replace(/^Home Dashboard$/i, 'Home')
+    .replace(/^Multi-Wallet Finance$/i, 'Finance')
+    .replace(/^Academics & GPA$/i, 'Academics')
+    .replace(/^Extra & SehatKu$/i, 'Extra');
+}
+
+function formatStatusLabel(status: ProjectItem['status']): string {
+  if (status === 'Active Development') return 'Active Dev';
+  if (status === 'Live') return 'Live';
+  return status;
+}
+
+function getShortEmbedStatus(project: ProjectItem, isLiveIframe: boolean): string {
+  if (isLiveIframe) return 'Live sandboxed iframe · cold start may take a few seconds';
+  if (project.embedNote && /X-Frame-Options/i.test(project.embedNote)) {
+    return 'X-Frame-Options: DENY · static capture preview';
+  }
+  return 'Interactive preview';
 }
 
 export function ProjectWorkbenchModal({
   project,
   initialTab,
+  onNotify,
   onClose,
 }: ProjectWorkbenchModalProps) {
   const isLiveIframe = project.embedMode === 'iframe' && Boolean(project.liveUrl);
@@ -43,12 +77,15 @@ export function ProjectWorkbenchModal({
   const [reloadNonce, setReloadNonce] = useState(0);
   const [frameLoaded, setFrameLoaded] = useState(false);
   const [activeScreenIdx, setActiveScreenIdx] = useState(0);
+  const [copiedUrl, setCopiedUrl] = useState(false);
   const shellRef = useDialogFocus<HTMLDivElement>();
 
   const iframeSrc = project.embedUrl || project.liveUrl || '';
   const displayHost = project.liveUrl
     ? project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
-    : project.repoUrl.replace(/^https?:\/\//, '');
+    : getRepoSlug(project.repoUrl);
+  const repoSlug = getRepoSlug(project.repoUrl);
+  const isWip = /active|dev/i.test(project.status);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -68,8 +105,21 @@ export function ProjectWorkbenchModal({
     setReloadNonce((n) => n + 1);
   };
 
-  const handleLaunchLiveWindow = (preferMobile = false) => {
+  const handleCopyUrl = async () => {
+    const target = project.liveUrl ?? project.repoUrl;
+    try {
+      await navigator.clipboard.writeText(target);
+      setCopiedUrl(true);
+      onNotify?.(`copied ${displayHost}`, 'success');
+      window.setTimeout(() => setCopiedUrl(false), 1800);
+    } catch {
+      onNotify?.('clipboard unavailable — copy the URL manually', 'info');
+    }
+  };
+
+  const handlePopoutWindow = () => {
     if (!project.liveUrl) return;
+    const preferMobile = previewAspect === 'mobile' && hasMobileGallery;
     const w = preferMobile ? 430 : 1220;
     const h = preferMobile ? 820 : 800;
     const left = Math.max(0, Math.round((window.screen.width - w) / 2));
@@ -81,6 +131,22 @@ export function ProjectWorkbenchModal({
     );
   };
 
+  const activeScreen = project.gallery?.[activeScreenIdx];
+  const viewportBadgeLabel = isLiveIframe
+    ? viewport === 'desktop'
+      ? 'LIVE · 100%'
+      : viewport === 'tablet'
+        ? 'LIVE · 768px'
+        : 'LIVE · 390px'
+    : previewAspect === 'mobile'
+      ? '390px · PWA'
+      : '1280×800';
+
+  const statusMeta =
+    activeTab === 'spec'
+      ? repoSlug
+      : getShortEmbedStatus(project, isLiveIframe);
+
   return (
     <div
       className="modal-backdrop"
@@ -91,58 +157,69 @@ export function ProjectWorkbenchModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-shell" ref={shellRef} tabIndex={-1}>
-        <div className="modal-header">
-          <div className="modal-top-bar">
-            <div className="modal-title-row">
-              <span className="project-code font-mono">{project.code}</span>
-              <h3 id="workbench-title" className="modal-title">
-                {project.title}
-              </h3>
-              <span className="tag modal-status-tag">{project.status}</span>
-            </div>
+      <div className="modal-shell wb-shell" ref={shellRef} tabIndex={-1}>
+        {/* Title Bar: GitHub/Linear single-row identity + clean close */}
+        <header className="wb-titlebar">
+          <div className="wb-identity">
+            <span className="project-code font-mono wb-code">{project.code}</span>
+            <h3 id="workbench-title" className="wb-title">
+              {project.title}
+            </h3>
+            <span className={`wb-status-pill${isWip ? ' is-warn' : ''}`}>
+              <span className={`status-dot${isWip ? ' is-warn' : ' is-live'}`} aria-hidden="true" />
+              <span>{formatStatusLabel(project.status)}</span>
+            </span>
+          </div>
 
+          <div className="wb-title-actions">
+            <span className="wb-esc-hint" aria-hidden="true">
+              <kbd className="kbd-cap">esc</kbd>
+            </span>
             <button
               type="button"
-              className="util-btn modal-close-mobile"
+              className="util-btn wb-close-btn"
               onClick={onClose}
               aria-label="Close workbench"
+              title="Close (Esc)"
             >
-              <X size={14} strokeWidth={1.75} />
+              <X size={15} strokeWidth={1.75} />
+            </button>
+          </div>
+        </header>
+
+        {/* Sub-Toolbar: strictly view-switching controls, zero duplicate links */}
+        <div className="wb-toolbar">
+          <div className="segmented wb-seg" role="group" aria-label="Inspection mode">
+            {hasPreviewTab && (
+              <button
+                type="button"
+                aria-pressed={activeTab === 'live'}
+                className={`segmented-btn${activeTab === 'live' ? ' is-active' : ''}`}
+                onClick={() => setActiveTab('live')}
+              >
+                {isLiveIframe ? (
+                  <Globe size={13} strokeWidth={1.75} />
+                ) : (
+                  <Layers size={13} strokeWidth={1.75} />
+                )}
+                <span>{isLiveIframe ? 'Live Web' : 'Preview'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              aria-pressed={activeTab === 'spec'}
+              className={`segmented-btn${activeTab === 'spec' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('spec')}
+            >
+              <FileText size={13} strokeWidth={1.75} />
+              <span>Case Study</span>
             </button>
           </div>
 
-          <div className="modal-controls">
-            <div className="segmented" role="group" aria-label="Inspection mode">
-              {hasPreviewTab && (
-                <button
-                  type="button"
-                  aria-pressed={activeTab === 'live'}
-                  className={`segmented-btn${activeTab === 'live' ? ' is-active' : ''}`}
-                  onClick={() => setActiveTab('live')}
-                >
-                  {isLiveIframe ? (
-                    <Globe size={13} strokeWidth={1.75} />
-                  ) : (
-                    <Layers size={13} strokeWidth={1.75} />
-                  )}
-                  <span>{isLiveIframe ? 'Live Web' : 'App Preview'}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                aria-pressed={activeTab === 'spec'}
-                className={`segmented-btn${activeTab === 'spec' ? ' is-active' : ''}`}
-                onClick={() => setActiveTab('spec')}
-              >
-                <FileText size={13} strokeWidth={1.75} />
-                <span>Case Study</span>
-              </button>
-            </div>
-
+          <div className="wb-toolbar-right">
             {activeTab === 'live' && isLiveIframe && (
               <>
-                <div className="segmented" role="group" aria-label="Viewport size">
+                <div className="segmented wb-seg" role="group" aria-label="Viewport size">
                   <button
                     type="button"
                     className={`segmented-btn${viewport === 'desktop' ? ' is-active' : ''}`}
@@ -151,7 +228,7 @@ export function ProjectWorkbenchModal({
                     title="Desktop 100%"
                   >
                     <Monitor size={13} strokeWidth={1.75} />
-                    <span>Desktop</span>
+                    <span className="wb-vp-label">Desktop</span>
                   </button>
                   <button
                     type="button"
@@ -161,7 +238,7 @@ export function ProjectWorkbenchModal({
                     title="Tablet 768px"
                   >
                     <Tablet size={13} strokeWidth={1.75} />
-                    <span>768px</span>
+                    <span>768</span>
                   </button>
                   <button
                     type="button"
@@ -171,13 +248,13 @@ export function ProjectWorkbenchModal({
                     title="Mobile 390px"
                   >
                     <Smartphone size={13} strokeWidth={1.75} />
-                    <span>390px</span>
+                    <span>390</span>
                   </button>
                 </div>
 
                 <button
                   type="button"
-                  className="util-btn"
+                  className="util-btn wb-reload-btn"
                   onClick={handleReload}
                   aria-label="Reload live preview"
                   title="Reload live preview"
@@ -188,7 +265,7 @@ export function ProjectWorkbenchModal({
             )}
 
             {activeTab === 'live' && isInteractivePreview && hasResponsiveBoth && (
-              <div className="segmented" role="group" aria-label="Responsive aspect preview">
+              <div className="segmented wb-seg" role="group" aria-label="Responsive aspect preview">
                 <button
                   type="button"
                   className={`segmented-btn${previewAspect === 'desktop' ? ' is-active' : ''}`}
@@ -210,46 +287,42 @@ export function ProjectWorkbenchModal({
               </div>
             )}
 
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="util-btn modal-ext-link"
-                title="Open live website in new tab"
-              >
-                <span>Live</span>
-                <ArrowUpRight size={13} strokeWidth={1.75} />
-              </a>
+            {activeTab === 'spec' && (
+              <span className="wb-spec-meta font-mono">
+                {formatMonthYear(project.date)} · {project.role}
+              </span>
             )}
-
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="util-btn modal-ext-link"
-              title="Open GitHub repository"
-            >
-              <Code2 size={13} strokeWidth={1.75} />
-              <span>Repo</span>
-            </a>
-
-            <button
-              type="button"
-              className="util-btn modal-close-desktop"
-              onClick={onClose}
-              aria-label="Close workbench"
-            >
-              <X size={14} strokeWidth={1.75} />
-            </button>
           </div>
         </div>
 
+        {/* Main Scrollable Workbench Content */}
         <div className="workbench-body">
           {activeTab === 'live' && isLiveIframe && project.liveUrl ? (
-            <>
-              <div className="iframe-stage">
-                <div className={`iframe-frame-wrapper vp-${viewport}`}>
+            <div className="iframe-stage wb-iframe-stage">
+              <div className={`wb-browser iframe-frame-wrapper vp-${viewport}`}>
+                <div className="wb-browser-bar">
+                  <div className="wb-url-group">
+                    <span className="chrome-dots wb-chrome-dots" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                    <Lock size={11} strokeWidth={1.75} className="wb-url-lock" aria-hidden="true" />
+                    <span className="wb-url-host">{displayHost}</span>
+                    <button
+                      type="button"
+                      className="wb-copy-btn"
+                      onClick={handleCopyUrl}
+                      aria-label={`Copy URL ${displayHost}`}
+                      title="Copy URL"
+                    >
+                      {copiedUrl ? <Check size={11} strokeWidth={2} /> : <Copy size={11} strokeWidth={1.75} />}
+                    </button>
+                  </div>
+                  <span className="wb-vp-badge">{viewportBadgeLabel}</span>
+                </div>
+
+                <div className="wb-iframe-inner">
                   {!frameLoaded && (
                     <div className="iframe-loading">
                       <span>Connecting to {displayHost} …</span>
@@ -268,186 +341,124 @@ export function ProjectWorkbenchModal({
                   />
                 </div>
               </div>
-
-              <div className="workbench-footnote">
-                <span>
-                  {project.embedNote ?? 'Interactive live deployment running inside sandboxed frame.'}
-                </span>
-                <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
-                  <button
-                    type="button"
-                    className="btn-ghost btn-sm"
-                    onClick={() => setActiveTab('spec')}
-                  >
-                    Case Study
-                  </button>
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-secondary btn-sm"
-                  >
-                    <span>Open Full Tab</span>
-                    <ArrowUpRight size={13} strokeWidth={1.75} />
-                  </a>
-                </div>
-              </div>
-            </>
+            </div>
           ) : activeTab === 'live' && isInteractivePreview ? (
-            <>
-              <div className="preview-stage">
-                {previewAspect === 'mobile' && hasMobileGallery && project.gallery ? (
-                  <div className="mobile-sim-layout">
-                    <div className="mobile-sim-sidebar">
-                      <div className="sim-kicker">
-                        <ShieldCheck size={13} strokeWidth={1.75} />
-                        <span>MOBILE PWA SCREEN INSPECTOR</span>
-                      </div>
-                      <h4 className="sim-heading">{project.title}</h4>
-                      <p className="sim-desc">{project.summary}</p>
-
-                      <div className="sim-screen-list" role="group" aria-label="App screens">
-                        {project.gallery.map((screen, idx) => (
-                          <button
-                            key={screen.src}
-                            type="button"
-                            aria-pressed={activeScreenIdx === idx}
-                            className={`sim-screen-btn${activeScreenIdx === idx ? ' is-active' : ''}`}
-                            onClick={() => setActiveScreenIdx(idx)}
-                          >
-                            <span className="font-mono">{String(idx + 1).padStart(2, '0')}</span>
-                            <span>{screen.label}</span>
-                          </button>
-                        ))}
-                      </div>
-
-                      {project.liveUrl && (
-                        <div className="sim-launch-group">
-                          <button
-                            type="button"
-                            className="btn-primary btn-sm"
-                            onClick={() => handleLaunchLiveWindow(true)}
-                          >
-                            <ExternalLink size={13} strokeWidth={1.75} />
-                            <span>Launch Mobile Window</span>
-                          </button>
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="btn-secondary btn-sm"
-                          >
-                            <span>Open Full Tab</span>
-                            <ArrowUpRight size={13} strokeWidth={1.75} />
-                          </a>
-                        </div>
-                      )}
+            <div className="preview-stage wb-preview-stage">
+              {previewAspect === 'mobile' && hasMobileGallery && project.gallery ? (
+                <div className="mobile-sim-layout wb-mobile-layout">
+                  <div className="mobile-sim-sidebar wb-mobile-sidebar">
+                    <div className="sim-kicker wb-sim-only-desktop">
+                      <ShieldCheck size={13} strokeWidth={1.75} />
+                      <span>MOBILE PWA INSPECTOR</span>
                     </div>
+                    <h4 className="sim-heading wb-sim-only-desktop">{project.title}</h4>
+                    <p className="sim-desc wb-sim-only-desktop">{project.summary}</p>
 
-                    <div className="mobile-sim-device">
-                      <div className="sim-device-bar">
-                        <span>{displayHost}</span>
-                        <span>390px PWA</span>
-                      </div>
-                      <div key={activeScreenIdx} className="sim-device-screen view-swap">
-                        <img
-                          src={project.gallery[activeScreenIdx]?.src}
-                          alt={`${project.title}, ${project.gallery[activeScreenIdx]?.label}`}
-                        />
-                      </div>
+                    <div className="wb-screen-list" role="group" aria-label="App screens">
+                      {project.gallery.map((screen, idx) => (
+                        <button
+                          key={screen.src}
+                          type="button"
+                          aria-pressed={activeScreenIdx === idx}
+                          className={`wb-screen-btn${activeScreenIdx === idx ? ' is-active' : ''}`}
+                          onClick={() => setActiveScreenIdx(idx)}
+                        >
+                          <span className="wb-screen-idx">{String(idx + 1).padStart(2, '0')}</span>
+                          <span className="wb-screen-full">{screen.label}</span>
+                          <span className="wb-screen-short">{getShortScreenLabel(screen.label)}</span>
+                        </button>
+                      ))}
                     </div>
                   </div>
-                ) : (
-                  <div className="desktop-sim-layout">
-                    <div className="desktop-sim-browser">
-                      <div className="sim-device-bar">
-                        <span>https://{displayHost}</span>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                          <ShieldCheck size={12} strokeWidth={1.75} />
-                          <span>DESKTOP 1280×800 CAPTURE</span>
+
+                  <div className="wb-browser wb-phone-frame">
+                    <div className="wb-browser-bar">
+                      <div className="wb-url-group">
+                        <Lock size={10} strokeWidth={1.75} className="wb-url-lock" aria-hidden="true" />
+                        <span className="wb-url-host">{displayHost}</span>
+                      </div>
+                      <span className="wb-vp-badge">{viewportBadgeLabel}</span>
+                    </div>
+                    <div key={activeScreenIdx} className="sim-device-screen view-swap">
+                      <img
+                        src={activeScreen?.src}
+                        alt={`${project.title}, ${activeScreen?.label}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="wb-desktop-layout">
+                  <div className="wb-browser">
+                    <div className="wb-browser-bar">
+                      <div className="wb-url-group">
+                        <span className="chrome-dots wb-chrome-dots" aria-hidden="true">
+                          <span />
+                          <span />
+                          <span />
                         </span>
+                        <Lock size={11} strokeWidth={1.75} className="wb-url-lock" aria-hidden="true" />
+                        <span className="wb-url-host">{displayHost}</span>
+                        <button
+                          type="button"
+                          className="wb-copy-btn"
+                          onClick={handleCopyUrl}
+                          aria-label={`Copy URL ${displayHost}`}
+                          title="Copy URL"
+                        >
+                          {copiedUrl ? (
+                            <Check size={11} strokeWidth={2} />
+                          ) : (
+                            <Copy size={11} strokeWidth={1.75} />
+                          )}
+                        </button>
                       </div>
-
-                      <div className="desktop-sim-content">
-                        {project.screenshot ? (
-                          <img
-                            src={project.screenshot}
-                            alt={`${project.title} desktop live deployment preview`}
-                            className="desktop-sim-img"
-                          />
-                        ) : project.specPreview ? (
-                          <div className="spec-preview-sheet" style={{ margin: '1.25rem' }}>
-                            <div className="spec-preview-badge">{project.specPreview.badge}</div>
-                            <div className="spec-preview-headline">{project.specPreview.headline}</div>
-                            <dl className="spec-preview-grid">
-                              {project.specPreview.metrics.map((m) => (
-                                <div key={m.label} className="spec-preview-cell">
-                                  <dt>{m.label}</dt>
-                                  <dd>{m.value}</dd>
-                                </div>
-                              ))}
-                            </dl>
-                          </div>
-                        ) : null}
-                      </div>
+                      <span className="wb-vp-badge">{viewportBadgeLabel}</span>
                     </div>
 
-                    {project.liveUrl && (
-                      <div className="sim-launch-bar">
-                        <button
-                          type="button"
-                          className="btn-primary btn-sm"
-                          onClick={() => handleLaunchLiveWindow(false)}
-                        >
-                          <ExternalLink size={13} strokeWidth={1.75} />
-                          <span>Launch Live App Window</span>
-                        </button>
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn-secondary btn-sm"
-                        >
-                          <span>Open {displayHost}</span>
-                          <ArrowUpRight size={13} strokeWidth={1.75} />
-                        </a>
-                        {hasResponsiveBoth && (
-                          <button
-                            type="button"
-                            className="btn-secondary btn-sm"
-                            onClick={() => setPreviewAspect('mobile')}
-                          >
-                            <Smartphone size={13} strokeWidth={1.75} />
-                            <span>View Mobile Screens</span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="btn-ghost btn-sm"
-                          onClick={() => setActiveTab('spec')}
-                        >
-                          Read Full Case Study
-                        </button>
-                      </div>
-                    )}
+                    <div className="desktop-sim-content wb-desktop-content">
+                      {project.screenshot ? (
+                        <img
+                          src={project.screenshot}
+                          alt={`${project.title} desktop live deployment preview`}
+                          className="desktop-sim-img"
+                        />
+                      ) : project.specPreview ? (
+                        <div className="spec-preview-sheet" style={{ margin: '1.25rem' }}>
+                          <div className="spec-preview-badge">{project.specPreview.badge}</div>
+                          <div className="spec-preview-headline">{project.specPreview.headline}</div>
+                          <dl className="spec-preview-grid">
+                            {project.specPreview.metrics.map((m) => (
+                              <div key={m.label} className="spec-preview-cell">
+                                <dt>{m.label}</dt>
+                                <dd>{m.value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
-                )}
-              </div>
 
-              <div className="workbench-footnote">
-                <span className="footnote-text">
-                  {project.embedNote ??
-                    'Production host enforces anti-clickjacking headers (X-Frame-Options: DENY). Launch the live app window to interact directly.'}
-                </span>
-                <button
-                  type="button"
-                  className="btn-ghost btn-sm"
-                  onClick={() => setActiveTab('spec')}
-                >
-                  Case Study →
-                </button>
-              </div>
-            </>
+                  {/* Concise mobile-only context sheet below desktop capture (zero duplicate actions) */}
+                  <div className="wb-mobile-brief">
+                    <div className="wb-mobile-brief-meta font-mono">
+                      <span>{project.role}</span>
+                      <span>·</span>
+                      <span>{formatMonthYear(project.date)}</span>
+                    </div>
+                    <p className="wb-mobile-brief-summary">{project.summary}</p>
+                    <div className="wb-mobile-brief-tags" aria-label="Tech stack">
+                      {project.stack.map((tech) => (
+                        <span key={tech} className="tag">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <div className="case-study-scroll">
               <div className="case-study-grid">
@@ -482,61 +493,22 @@ export function ProjectWorkbenchModal({
                     </div>
                   ) : null}
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: '0.5rem',
-                      marginTop: '1rem',
-                    }}
-                  >
+                  <div className="wb-stack-list" aria-label="Tech stack">
                     {project.stack.map((tech) => (
                       <span key={tech} className="tag">
                         {tech}
                       </span>
                     ))}
                   </div>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: '0.6rem',
-                      marginTop: '1.15rem',
-                    }}
-                  >
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-primary btn-sm"
-                      >
-                        <Globe size={14} strokeWidth={1.75} />
-                        <span>Visit Live Website</span>
-                        <ArrowUpRight size={13} strokeWidth={1.75} />
-                      </a>
-                    )}
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={project.liveUrl ? 'btn-secondary btn-sm' : 'btn-primary btn-sm'}
-                    >
-                      <Code2 size={14} strokeWidth={1.75} />
-                      <span>Inspect Source Repo</span>
-                      <ArrowUpRight size={13} strokeWidth={1.75} />
-                    </a>
-                  </div>
                 </div>
 
                 <div>
-                  <div className="project-top-meta" style={{ marginBottom: '1.2rem' }}>
+                  <div className="project-top-meta wb-case-meta-mobile">
                     <span>{project.role}</span>
                     <span>·</span>
                     <span>{formatMonthYear(project.date)}</span>
                     <span>·</span>
-                    <span>{project.status}</span>
+                    <span>{formatStatusLabel(project.status)}</span>
                   </div>
 
                   <div className="case-block">
@@ -569,6 +541,59 @@ export function ProjectWorkbenchModal({
             </div>
           )}
         </div>
+
+        {/* Single Unified Footer Action Bar — zero duplicate links anywhere in modal */}
+        <footer className="wb-footer">
+          <div className="wb-footer-meta" title={project.embedNote ?? repoSlug}>
+            <ShieldCheck size={13} strokeWidth={1.75} className="wb-footer-icon" aria-hidden="true" />
+            <span className="wb-footer-note">{statusMeta}</span>
+          </div>
+
+          <div className="wb-footer-actions">
+            {isInteractivePreview && project.liveUrl && activeTab === 'live' && (
+              <button
+                type="button"
+                className="util-btn wb-popout-btn"
+                onClick={handlePopoutWindow}
+                aria-label={
+                  previewAspect === 'mobile'
+                    ? 'Open in compact mobile window (430×820)'
+                    : 'Open in compact desktop window (1220×800)'
+                }
+                title={
+                  previewAspect === 'mobile'
+                    ? 'Pop-out mobile window (430×820)'
+                    : 'Pop-out desktop window (1220×800)'
+                }
+              >
+                <AppWindow size={13} strokeWidth={1.75} />
+              </button>
+            )}
+
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`${project.liveUrl ? 'btn-secondary' : 'btn-primary'} btn-sm wb-action-btn`}
+            >
+              <Code2 size={14} strokeWidth={1.75} />
+              <span>GitHub</span>
+              <ArrowUpRight size={13} strokeWidth={1.75} />
+            </a>
+
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary btn-sm wb-action-btn"
+              >
+                <span>Open Live</span>
+                <ArrowUpRight size={13} strokeWidth={1.75} />
+              </a>
+            )}
+          </div>
+        </footer>
       </div>
     </div>
   );

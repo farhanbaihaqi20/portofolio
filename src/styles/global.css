@@ -5533,6 +5533,661 @@ img {
   }
 }
 
+/* ==========================================================================
+   Project Workbench Modal — GitHub × Vercel Geist × Linear Polish
+   Scoped `.wb-*` rules so CertificateLightbox stays untouched.
+   ========================================================================== */
+
+.wb-shell {
+  min-width: 0;
+  border-color: var(--rule-medium);
+}
+
+/* 1. Single-row Title Bar */
+.wb-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.72rem 1rem;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+.wb-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.wb-code {
+  flex-shrink: 0;
+}
+
+.wb-title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  flex-shrink: 0;
+  padding: 0.16rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--accent-status);
+  background-color: var(--accent-status-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-status) 32%, transparent);
+  border-radius: 999px;
+}
+
+.wb-status-pill.is-warn {
+  color: var(--accent-warn);
+  background-color: var(--accent-warn-soft);
+  border-color: color-mix(in srgb, var(--accent-warn) 34%, transparent);
+}
+
+.wb-title-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.wb-esc-hint {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.72;
+}
+
+.wb-close-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
+  border-color: var(--rule-default);
+  background-color: var(--bg-elevated);
+  transition: transform 140ms var(--ease-out), border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.wb-close-btn:active {
+  transform: scale(0.95);
+}
+
+/* 2. Focused Sub-Toolbar (view switching only — zero duplicate links) */
+.wb-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.52rem 1rem;
+  background-color: var(--bg-inset);
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+.wb-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.wb-seg {
+  border-color: var(--rule-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.wb-seg .segmented-btn {
+  padding: 0.3rem 0.62rem;
+  font-size: 0.71rem;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out);
+}
+
+.wb-seg .segmented-btn:active {
+  transform: scale(0.97);
+}
+
+.wb-reload-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  transition: transform 140ms var(--ease-out), border-color 150ms ease, color 150ms ease;
+}
+
+.wb-reload-btn:active {
+  transform: scale(0.94);
+}
+
+.wb-spec-meta {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 3. Browser & Device Preview Frame */
+.wb-iframe-stage {
+  padding: clamp(0.75rem, 1.8vw, 1.25rem);
+}
+
+.wb-preview-stage {
+  padding: clamp(0.85rem, 2vw, 1.5rem);
+  align-items: center;
+  justify-content: center;
+}
+
+.wb-desktop-layout {
+  width: 100%;
+  max-width: 980px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-browser {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-surface);
+  box-shadow: var(--bevel-top), 0 10px 30px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-browser.iframe-frame-wrapper {
+  height: 100%;
+  border-color: var(--rule-default);
+  background-color: #FFFFFF;
+}
+
+.wb-iframe-inner {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background-color: #FFFFFF;
+}
+
+.wb-browser-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.44rem 0.75rem;
+  background-color: var(--bg-inset);
+  border-bottom: 1px solid var(--rule-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.wb-url-group {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.wb-chrome-dots {
+  flex-shrink: 0;
+  margin-right: 0.15rem;
+}
+
+.wb-url-lock {
+  flex-shrink: 0;
+  color: var(--accent-status);
+  opacity: 0.85;
+}
+
+.wb-url-host {
+  min-width: 0;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sharp);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out), color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.wb-copy-btn:active {
+  transform: scale(0.92);
+}
+
+.wb-vp-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0.12rem 0.42rem;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--rule-hairline);
+  border-radius: var(--radius-sharp);
+}
+
+.wb-desktop-content {
+  max-height: min(62vh, 560px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--bg-inset);
+}
+
+.wb-desktop-content::-webkit-scrollbar,
+.wb-phone-frame .sim-device-screen::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.wb-desktop-content::-webkit-scrollbar-track,
+.wb-phone-frame .sim-device-screen::-webkit-scrollbar-track {
+  background-color: var(--bg-inset);
+}
+
+.wb-desktop-content::-webkit-scrollbar-thumb,
+.wb-phone-frame .sim-device-screen::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+
+.wb-desktop-content::-webkit-scrollbar-thumb:hover,
+.wb-phone-frame .sim-device-screen::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Mobile-only context sheet under desktop capture (hidden on desktop) */
+.wb-mobile-brief {
+  display: none;
+}
+
+/* 4. Mobile Screen Inspector */
+.wb-mobile-layout {
+  max-width: 920px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2rem;
+}
+
+.wb-mobile-sidebar {
+  min-width: 0;
+  gap: 0.8rem;
+}
+
+.wb-screen-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.48rem;
+  margin-top: 0.35rem;
+}
+
+.wb-screen-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.58rem 0.72rem;
+  border: 1px solid var(--rule-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 130ms var(--ease-out), border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.wb-screen-btn:active {
+  transform: scale(0.97);
+}
+
+.wb-screen-btn.is-active {
+  background-color: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--ink-inverse);
+}
+
+.wb-screen-idx {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.wb-screen-short {
+  display: none;
+}
+
+.wb-screen-full {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-phone-frame {
+  max-height: min(64vh, 610px);
+  width: 100%;
+  margin-inline: auto;
+}
+
+.wb-phone-frame .sim-device-screen {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--bg-inset);
+}
+
+/* 5. Case Study Details */
+.wb-stack-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 1rem;
+}
+
+.wb-case-meta-mobile {
+  display: none;
+  margin-bottom: 1rem;
+}
+
+/* 6. Single Unified Footer Action Bar (zero duplicate links) */
+.wb-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.62rem 1rem;
+  background-color: var(--bg-inset);
+  border-top: 1px solid var(--rule-hairline);
+  flex-shrink: 0;
+}
+
+.wb-footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+}
+
+.wb-footer-icon {
+  flex-shrink: 0;
+  color: var(--ink-muted);
+  opacity: 0.85;
+}
+
+.wb-footer-note {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  flex-shrink: 0;
+}
+
+.wb-popout-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: transform 140ms var(--ease-out), border-color 150ms ease, color 150ms ease;
+}
+
+.wb-popout-btn:active {
+  transform: scale(0.95);
+}
+
+.wb-action-btn {
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wb-close-btn:hover,
+  .wb-reload-btn:hover,
+  .wb-popout-btn:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink-primary);
+  }
+
+  .wb-copy-btn:hover {
+    color: var(--ink-primary);
+    background-color: var(--bg-surface);
+    border-color: var(--rule-hairline);
+  }
+
+  .wb-screen-btn:not(.is-active):hover {
+    border-color: var(--rule-medium);
+    background-color: var(--bg-elevated);
+    color: var(--ink-primary);
+  }
+}
+
+/* Tablet & Mobile Responsive Refinements */
+@media (max-width: 980px) {
+  .wb-preview-stage {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .wb-mobile-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .wb-phone-frame {
+    max-width: 340px;
+    max-height: none;
+  }
+
+  .wb-desktop-content {
+    max-height: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-titlebar {
+    padding: 0.62rem 0.78rem;
+  }
+
+  .wb-title {
+    font-size: 0.92rem;
+  }
+
+  .wb-status-pill,
+  .wb-esc-hint,
+  .wb-spec-meta,
+  .wb-chrome-dots,
+  .wb-popout-btn,
+  .wb-footer-meta,
+  .wb-sim-only-desktop {
+    display: none;
+  }
+
+  .wb-close-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .wb-toolbar {
+    padding: 0.46rem 0.72rem;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .wb-toolbar-right {
+    flex-shrink: 1;
+    max-width: 100%;
+  }
+
+  .wb-seg .segmented-btn {
+    padding: 0.28rem 0.46rem;
+    font-size: 0.65rem;
+    gap: 0.24rem;
+  }
+
+  .wb-vp-label {
+    display: none;
+  }
+
+  .wb-preview-stage,
+  .wb-iframe-stage {
+    padding: 0.68rem;
+  }
+
+  .wb-desktop-layout {
+    gap: 0.75rem;
+  }
+
+  .wb-mobile-brief {
+    display: flex;
+    flex-direction: column;
+    gap: 0.58rem;
+    padding: 0.78rem 0.85rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--rule-hairline);
+    border-radius: var(--radius-card);
+  }
+
+  .wb-mobile-brief-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.65rem;
+    color: var(--ink-muted);
+  }
+
+  .wb-mobile-brief-summary {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .wb-mobile-brief-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+  }
+
+  .wb-mobile-brief-tags .tag {
+    font-size: 0.63rem;
+    padding: 0.14rem 0.42rem;
+  }
+
+  .wb-browser-bar {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.65rem;
+  }
+
+  .wb-vp-badge {
+    font-size: 0.58rem;
+    padding: 0.1rem 0.34rem;
+  }
+
+  /* Compact single-row horizontal screen selector pills on mobile */
+  .wb-screen-list {
+    display: flex;
+    gap: 0.38rem;
+    overflow-x: auto;
+    padding-bottom: 0.1rem;
+    margin-top: 0;
+    scrollbar-width: none;
+  }
+
+  .wb-screen-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wb-screen-btn {
+    flex-shrink: 0;
+    padding: 0.36rem 0.6rem;
+    font-size: 0.68rem;
+    gap: 0.32rem;
+    border-radius: 999px;
+  }
+
+  .wb-screen-full {
+    display: none;
+  }
+
+  .wb-screen-short {
+    display: inline;
+  }
+
+  .wb-phone-frame {
+    max-width: 100%;
+  }
+
+  .wb-case-meta-mobile {
+    display: flex;
+  }
+
+  /* Docked one-thumb action footer on mobile */
+  .wb-footer {
+    padding: 0.62rem 0.78rem calc(0.62rem + env(safe-area-inset-bottom, 0px));
+    background-color: var(--bg-surface);
+  }
+
+  .wb-footer-actions {
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .wb-action-btn {
+    flex: 1;
+    height: 36px;
+    justify-content: center;
+  }
+}
+
 /* Clean 1-page A4 print stylesheet */
 @media print {
   .topbar,
