@@ -30,8 +30,8 @@
   --bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.75);
 
   /* Accents (signature vermilion + sage status + ochre warn) */
-  --accent-signal: #C23C19;
-  --accent-signal-hover: #A43013;
+  --accent-signal: #A8320F;
+  --accent-signal-hover: #8E2A0D;
   --accent-signal-soft: rgba(194, 60, 25, 0.09);
   --accent-on-signal: #FAF8F4;
   --accent-status: #1B6B46;
@@ -71,7 +71,7 @@
   /* Ink */
   --ink-primary: #F2EFE9;
   --ink-secondary: #B4B0A6;
-  --ink-muted: #827E74;
+  --ink-muted: #8E8A80;
   --ink-inverse: #0E0E0D;
 
   /* Structural Rules + Subtle Linear-style Bevel */
@@ -123,7 +123,7 @@
   /* Ink */
   --ink-primary: #E0E6ED;
   --ink-secondary: #A4B0BE;
-  --ink-muted: #7C8794;
+  --ink-muted: #8F9CAA;
   --ink-inverse: #1C2128;
 
   /* Structural Rules + Subtle Linear-style Bevel */

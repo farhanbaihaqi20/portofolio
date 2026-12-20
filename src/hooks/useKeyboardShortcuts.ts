@@ -8,6 +8,8 @@ interface ShortcutHandlers {
 export function useKeyboardShortcuts({ onOpenPalette, onToggleTheme }: ShortcutHandlers) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         onOpenPalette();

@@ -58,6 +58,7 @@ export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
 
   useEffect(() => {
     if (isPaused) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => {
       setModeIndex((prev) => (prev + 1) % KINETIC_MODES.length);
     }, KINETIC_INTERVAL_MS);
@@ -77,7 +78,7 @@ export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
       onNotify?.(`copied ${profile.email}`, 'success');
       window.setTimeout(() => setCopiedEmail(false), 1800);
     } catch {
-      // clipboard unavailable
+      onNotify?.('clipboard unavailable — select the address manually', 'info');
     }
   };
 
@@ -108,7 +109,8 @@ export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
             onClick={handleNextMode}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            aria-live="polite"
+            onFocus={() => setIsPaused(true)}
+            onBlur={() => setIsPaused(false)}
             title="Click to cycle next"
           >
             <div className="kinetic-line">
@@ -208,11 +210,10 @@ export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
 
           <div className="dev-console reveal reveal-d3">
             <div className="dev-console-bar">
-              <div className="dev-console-tabs" role="tablist" aria-label="Quick developer info">
+              <div className="dev-console-tabs" role="group" aria-label="Quick developer info">
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={consoleTab === 'now'}
+                  aria-pressed={consoleTab === 'now'}
                   className={`dev-tab${consoleTab === 'now' ? ' is-active' : ''}`}
                   onClick={() => setConsoleTab('now')}
                 >
@@ -220,8 +221,7 @@ export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
                 </button>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={consoleTab === 'stack'}
+                  aria-pressed={consoleTab === 'stack'}
                   className={`dev-tab${consoleTab === 'stack' ? ' is-active' : ''}`}
                   onClick={() => setConsoleTab('stack')}
                 >
@@ -229,8 +229,7 @@ export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
                 </button>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={consoleTab === 'ping'}
+                  aria-pressed={consoleTab === 'ping'}
                   className={`dev-tab${consoleTab === 'ping' ? ' is-active' : ''}`}
                   onClick={() => setConsoleTab('ping')}
                 >

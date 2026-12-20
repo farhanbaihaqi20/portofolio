@@ -3,7 +3,7 @@ import { AboutSection } from './components/AboutSection';
 import { CertificateLightbox } from './components/CertificateLightbox';
 import { CertificatesSection } from './components/CertificatesSection';
 import { CommandPalette } from './components/CommandPalette';
-import { ContactFooter } from './components/ContactFooter';
+import { ContactSection, SiteFooter } from './components/ContactFooter';
 import { CvPage } from './components/CvPage';
 import { ExperienceSection } from './components/ExperienceSection';
 import { HeroDossier } from './components/HeroDossier';
@@ -13,7 +13,7 @@ import { TerminalToast } from './components/TerminalToast';
 import { TopBar } from './components/TopBar';
 import type { CertificateItem, CvLang, ProjectItem } from './content/types';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { THEME_LABELS, useTheme, type ThemeMode } from './hooks/useTheme';
+import { useTheme, type ThemeMode } from './hooks/useTheme';
 
 const TRACKED_SECTIONS = ['projects', 'credentials', 'experience', 'about', 'contact'];
 
@@ -96,7 +96,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!cvRoute.isCv || paletteOpen) return;
+    if (!cvRoute.isCv || paletteOpen || inspectedProject || lightboxState) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleCloseCv();
@@ -104,21 +104,17 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [cvRoute.isCv, paletteOpen, handleCloseCv]);
+  }, [cvRoute.isCv, paletteOpen, inspectedProject, lightboxState, handleCloseCv]);
 
   const handleToggleTheme = useCallback(() => {
-    const order: ThemeMode[] = ['charcoal', 'dimmed', 'paper'];
-    const next = order[(order.indexOf(theme) + 1) % order.length];
     toggleTheme();
-    notify(`theme -> ${THEME_LABELS[next].name.toLowerCase()}`, 'info');
-  }, [theme, toggleTheme, notify]);
+  }, [toggleTheme]);
 
   const handleSetTheme = useCallback(
     (next: ThemeMode) => {
       setTheme(next);
-      notify(`theme -> ${THEME_LABELS[next].name.toLowerCase()}`, 'info');
     },
-    [setTheme, notify],
+    [setTheme],
   );
 
   const openPalette = useCallback(() => setPaletteOpen((prev) => !prev), []);
@@ -169,31 +165,42 @@ export default function App() {
 
   return (
     <>
-      <TopBar
-        activeSection={cvRoute.isCv ? 'cv' : activeSection}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onOpenPalette={() => setPaletteOpen(true)}
-        onOpenCv={() => handleOpenCv(cvRoute.isCv ? cvRoute.lang : 'en')}
-      />
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
 
-      {cvRoute.isCv ? (
-        <CvPage
-          lang={cvRoute.lang}
-          onChangeLang={handleChangeCvLang}
-          onBack={handleCloseCv}
-          onNotify={notify}
+      <div
+        id="app-shell"
+        inert={paletteOpen || Boolean(inspectedProject) || Boolean(lightboxState) || undefined}
+      >
+        <TopBar
+          activeSection={cvRoute.isCv ? 'cv' : activeSection}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onOpenPalette={openPalette}
+          onOpenCv={() => handleOpenCv(cvRoute.isCv ? cvRoute.lang : 'en')}
         />
-      ) : (
-        <main>
-          <HeroDossier onNotify={notify} onOpenCv={handleOpenCv} />
-          <ProjectsSection onInspectProject={handleInspectProject} onNotify={notify} />
-          <CertificatesSection onInspectCertificate={handleInspectCertificate} onNotify={notify} />
-          <ExperienceSection />
-          <AboutSection onNotify={notify} />
-          <ContactFooter theme={theme} onNotify={notify} onOpenCv={handleOpenCv} />
-        </main>
-      )}
+
+        {cvRoute.isCv ? (
+          <CvPage
+            lang={cvRoute.lang}
+            onChangeLang={handleChangeCvLang}
+            onBack={handleCloseCv}
+            onNotify={notify}
+          />
+        ) : (
+          <main id="main-content" tabIndex={-1}>
+            <HeroDossier onNotify={notify} onOpenCv={handleOpenCv} />
+            <ProjectsSection onInspectProject={handleInspectProject} onNotify={notify} />
+            <CertificatesSection onInspectCertificate={handleInspectCertificate} onNotify={notify} />
+            <ExperienceSection />
+            <AboutSection onNotify={notify} />
+            <ContactSection onNotify={notify} onOpenCv={handleOpenCv} />
+          </main>
+        )}
+
+        <SiteFooter theme={theme} />
+      </div>
 
       {inspectedProject && (
         <ProjectWorkbenchModal
@@ -210,6 +217,7 @@ export default function App() {
           onChangeIndex={(nextIndex) =>
             setLightboxState((prev) => (prev ? { ...prev, index: nextIndex } : null))
           }
+          onNotify={notify}
           onClose={() => setLightboxState(null)}
         />
       )}

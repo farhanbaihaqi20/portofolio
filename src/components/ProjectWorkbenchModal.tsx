@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { formatMonthYear } from '../content';
 import type { ProjectItem, ViewportPreset } from '../content/types';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface ProjectWorkbenchModalProps {
   project: ProjectItem;
@@ -42,6 +43,7 @@ export function ProjectWorkbenchModal({
   const [reloadNonce, setReloadNonce] = useState(0);
   const [frameLoaded, setFrameLoaded] = useState(false);
   const [activeScreenIdx, setActiveScreenIdx] = useState(0);
+  const shellRef = useDialogFocus<HTMLDivElement>();
 
   const iframeSrc = project.embedUrl || project.liveUrl || '';
   const displayHost = project.liveUrl
@@ -89,7 +91,7 @@ export function ProjectWorkbenchModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-shell">
+      <div className="modal-shell" ref={shellRef} tabIndex={-1}>
         <div className="modal-header">
           <div className="modal-top-bar">
             <div className="modal-title-row">
@@ -111,12 +113,11 @@ export function ProjectWorkbenchModal({
           </div>
 
           <div className="modal-controls">
-            <div className="segmented" role="tablist" aria-label="Inspection mode">
+            <div className="segmented" role="group" aria-label="Inspection mode">
               {hasPreviewTab && (
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'live'}
+                  aria-pressed={activeTab === 'live'}
                   className={`segmented-btn${activeTab === 'live' ? ' is-active' : ''}`}
                   onClick={() => setActiveTab('live')}
                 >
@@ -130,8 +131,7 @@ export function ProjectWorkbenchModal({
               )}
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'spec'}
+                aria-pressed={activeTab === 'spec'}
                 className={`segmented-btn${activeTab === 'spec' ? ' is-active' : ''}`}
                 onClick={() => setActiveTab('spec')}
               >
@@ -142,10 +142,11 @@ export function ProjectWorkbenchModal({
 
             {activeTab === 'live' && isLiveIframe && (
               <>
-                <div className="segmented" aria-label="Viewport size">
+                <div className="segmented" role="group" aria-label="Viewport size">
                   <button
                     type="button"
                     className={`segmented-btn${viewport === 'desktop' ? ' is-active' : ''}`}
+                    aria-pressed={viewport === 'desktop'}
                     onClick={() => setViewport('desktop')}
                     title="Desktop 100%"
                   >
@@ -155,6 +156,7 @@ export function ProjectWorkbenchModal({
                   <button
                     type="button"
                     className={`segmented-btn${viewport === 'tablet' ? ' is-active' : ''}`}
+                    aria-pressed={viewport === 'tablet'}
                     onClick={() => setViewport('tablet')}
                     title="Tablet 768px"
                   >
@@ -164,6 +166,7 @@ export function ProjectWorkbenchModal({
                   <button
                     type="button"
                     className={`segmented-btn${viewport === 'mobile' ? ' is-active' : ''}`}
+                    aria-pressed={viewport === 'mobile'}
                     onClick={() => setViewport('mobile')}
                     title="Mobile 390px"
                   >
@@ -176,6 +179,7 @@ export function ProjectWorkbenchModal({
                   type="button"
                   className="util-btn"
                   onClick={handleReload}
+                  aria-label="Reload live preview"
                   title="Reload live preview"
                 >
                   <RefreshCw size={13} strokeWidth={1.75} />
@@ -184,10 +188,11 @@ export function ProjectWorkbenchModal({
             )}
 
             {activeTab === 'live' && isInteractivePreview && hasResponsiveBoth && (
-              <div className="segmented" aria-label="Responsive aspect preview">
+              <div className="segmented" role="group" aria-label="Responsive aspect preview">
                 <button
                   type="button"
                   className={`segmented-btn${previewAspect === 'desktop' ? ' is-active' : ''}`}
+                  aria-pressed={previewAspect === 'desktop'}
                   onClick={() => setPreviewAspect('desktop')}
                 >
                   <Monitor size={13} strokeWidth={1.75} />
@@ -196,6 +201,7 @@ export function ProjectWorkbenchModal({
                 <button
                   type="button"
                   className={`segmented-btn${previewAspect === 'mobile' ? ' is-active' : ''}`}
+                  aria-pressed={previewAspect === 'mobile'}
                   onClick={() => setPreviewAspect('mobile')}
                 >
                   <Smartphone size={13} strokeWidth={1.75} />
@@ -246,7 +252,7 @@ export function ProjectWorkbenchModal({
                 <div className={`iframe-frame-wrapper vp-${viewport}`}>
                   {!frameLoaded && (
                     <div className="iframe-loading">
-                      <span>Connecting to {displayHost} ...</span>
+                      <span>Connecting to {displayHost} …</span>
                       <span className="kbd-hint">
                         {project.embedNote ?? 'Loading live deployment inside sandboxed frame'}
                       </span>
@@ -300,13 +306,12 @@ export function ProjectWorkbenchModal({
                       <h4 className="sim-heading">{project.title}</h4>
                       <p className="sim-desc">{project.summary}</p>
 
-                      <div className="sim-screen-list" role="tablist" aria-label="App screens">
+                      <div className="sim-screen-list" role="group" aria-label="App screens">
                         {project.gallery.map((screen, idx) => (
                           <button
                             key={screen.src}
                             type="button"
-                            role="tab"
-                            aria-selected={activeScreenIdx === idx}
+                            aria-pressed={activeScreenIdx === idx}
                             className={`sim-screen-btn${activeScreenIdx === idx ? ' is-active' : ''}`}
                             onClick={() => setActiveScreenIdx(idx)}
                           >

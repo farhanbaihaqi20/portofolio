@@ -5,13 +5,16 @@ import type { CvLang } from '../content/types';
 import { THEME_LABELS, type ThemeMode } from '../hooks/useTheme';
 import { Reveal } from './Reveal';
 
-interface ContactFooterProps {
-  theme: ThemeMode;
+interface ContactSectionProps {
   onNotify?: (message: string, kind?: 'info' | 'success') => void;
   onOpenCv?: (lang?: CvLang) => void;
 }
 
-export function ContactFooter({ theme, onNotify, onOpenCv }: ContactFooterProps) {
+interface SiteFooterProps {
+  theme: ThemeMode;
+}
+
+export function ContactSection({ onNotify, onOpenCv }: ContactSectionProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -21,7 +24,7 @@ export function ContactFooter({ theme, onNotify, onOpenCv }: ContactFooterProps)
       onNotify?.(`copied ${profile.email}`, 'success');
       window.setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
-      // clipboard unavailable
+      onNotify?.('clipboard unavailable — select the address manually', 'info');
     }
   };
 
@@ -61,8 +64,7 @@ export function ContactFooter({ theme, onNotify, onOpenCv }: ContactFooterProps)
   ];
 
   return (
-    <>
-      <section id="contact" className="contact-section">
+    <section id="contact" className="contact-section">
         <div className="container">
           <Reveal>
             <header className="section-header">
@@ -176,9 +178,13 @@ export function ContactFooter({ theme, onNotify, onOpenCv }: ContactFooterProps)
             </div>
           </Reveal>
         </div>
-      </section>
+    </section>
+  );
+}
 
-      <footer className="footer statusbar-footer">
+export function SiteFooter({ theme }: SiteFooterProps) {
+  return (
+    <footer className="footer statusbar-footer">
         <div className="container footer-inner">
           <div className="statusbar-left">
             <span className="statusbar-mode">NORMAL</span>
@@ -208,7 +214,6 @@ export function ContactFooter({ theme, onNotify, onOpenCv }: ContactFooterProps)
             <span>Top</span>
           </a>
         </div>
-      </footer>
-    </>
+    </footer>
   );
 }

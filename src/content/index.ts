@@ -24,12 +24,18 @@ export function getCertificateCategories(items: CertificateItem[] = certificates
   return ['All', ...Array.from(unique)];
 }
 
+const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat('en', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
 export function formatMonthYear(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(isoDate.trim());
   if (!match) return isoDate;
   const year = Number(match[1]);
   const monthIndex = Number(match[2]) - 1;
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  if (monthIndex < 0 || monthIndex > 11) return isoDate;
-  return `${months[monthIndex]} ${year}`;
+  const day = match[3] ? Number(match[3]) : 1;
+  if (monthIndex < 0 || monthIndex > 11 || day < 1 || day > 31) return isoDate;
+  return MONTH_YEAR_FORMAT.format(new Date(Date.UTC(year, monthIndex, day)));
 }

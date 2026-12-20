@@ -17,6 +17,7 @@ import {
 import { certificates, projects } from '../content';
 import { profile } from '../content/profile';
 import type { CertificateItem, CvLang, ProjectItem } from '../content/types';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { THEME_LABELS, type ThemeMode } from '../hooks/useTheme';
 
 interface CommandPaletteProps {
@@ -52,6 +53,7 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const shellRef = useDialogFocus<HTMLDivElement>();
 
   const actions = useMemo<PaletteAction[]>(() => {
     const jumpTo = (hash: string) => {
@@ -224,9 +226,13 @@ export function CommandPalette({
         hint: 'Clipboard',
         keywords: 'copy email mail address',
         icon: <Copy size={13} strokeWidth={1.75} />,
-        run: () => {
-          navigator.clipboard?.writeText(profile.email).catch(() => {});
-          onNotify?.(`copied ${profile.email}`, 'success');
+        run: async () => {
+          try {
+            await navigator.clipboard.writeText(profile.email);
+            onNotify?.(`copied ${profile.email}`, 'success');
+          } catch {
+            onNotify?.('clipboard unavailable — select the address manually', 'info');
+          }
           onClose();
         },
       },
@@ -279,19 +285,20 @@ export function CommandPalette({
   }, [actions, query]);
 
   useEffect(() => {
-    const frameId = window.requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
-    return () => window.cancelAnimationFrame(frameId);
-  }, []);
-
-  useEffect(() => {
     setSelectedIndex(0);
   }, [query]);
 
   useEffect(() => {
+    const selected = document.getElementById(`palette-opt-${selectedIndex}`);
+    selected?.scrollIntoView({ block: 'nearest' });
+  }, [selectedIndex]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
       } else if (e.key === 'ArrowDown') {
@@ -329,14 +336,23 @@ export function CommandPalette({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="palette-shell">
+      <div className="palette-shell" ref={shellRef} tabIndex={-1}>
         <div className="palette-input-row">
           <Search size={15} strokeWidth={1.75} style={{ color: 'var(--accent-signal)', flexShrink: 0 }} />
           <input
             ref={inputRef}
             type="text"
             className="palette-input"
-            placeholder="Search repos, themes, certificates..."
+            role="combobox"
+            aria-label="Search commands"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-autocomplete="list"
+            aria-activedescendant={
+              filtered[selectedIndex] ? `palette-opt-${selectedIndex}` : undefined
+            }
+            data-autofocus
+            placeholder="Search repos, themes, certificates…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -345,14 +361,14 @@ export function CommandPalette({
           </button>
         </div>
 
-        <div className="palette-list">
+        <div className="palette-list" id="palette-list" role="listbox" aria-label="Commands">
           {groups.length === 0 ? (
             <div className="palette-empty">
               No matching commands for “{query}”.
             </div>
           ) : (
             groups.map(([groupName, entries]) => (
-              <div key={groupName}>
+              <div key={groupName} role="group" aria-label={groupName}>
                 <div className="palette-group-header">
                   <span>{groupName}</span>
                   <span className="palette-group-count">{entries.length}</span>
@@ -361,6 +377,10 @@ export function CommandPalette({
                   <button
                     key={item.id}
                     type="button"
+                    id={`palette-opt-${flatIndex}`}
+                    role="option"
+                    aria-selected={flatIndex === selectedIndex}
+                    tabIndex={-1}
                     className={`palette-item${flatIndex === selectedIndex ? ' is-selected' : ''}${item.active ? ' is-active-theme' : ''}`}
                     onMouseEnter={() => setSelectedIndex(flatIndex)}
                     onClick={item.run}

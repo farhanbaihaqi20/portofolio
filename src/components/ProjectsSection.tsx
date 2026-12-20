@@ -103,7 +103,7 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
         setCopiedCloneId((curr) => (curr === project.id ? null : curr));
       }, 1800);
     } catch {
-      // clipboard unavailable
+      onNotify?.('clipboard unavailable — copy the repo command manually', 'info');
     }
   };
 
@@ -127,15 +127,14 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
 
         <Reveal delay={40}>
           <div className="project-filter-bar">
-            <div className="filter-tabs project-filter-tabs" role="tablist" aria-label="Filter projects by tech stack">
+            <div className="filter-tabs project-filter-tabs" role="group" aria-label="Filter projects by tech stack">
               {PROJECT_FILTERS.map((f) => {
                 const count = projects.filter(f.match).length;
                 return (
                   <button
                     key={f.id}
                     type="button"
-                    role="tab"
-                    aria-selected={stackFilter === f.id}
+                    aria-pressed={stackFilter === f.id}
                     className={`filter-tab${stackFilter === f.id ? ' is-active' : ''}`}
                     onClick={() => setStackFilter(f.id)}
                   >
@@ -162,6 +161,7 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                 <button
                   type="button"
                   className={`view-toggle-btn${viewMode === 'card' ? ' is-active' : ''}`}
+                  aria-pressed={viewMode === 'card'}
                   onClick={() => setViewMode('card')}
                 >
                   <LayoutGrid size={13} strokeWidth={1.75} />
@@ -170,6 +170,7 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                 <button
                   type="button"
                   className={`view-toggle-btn${viewMode === 'list' ? ' is-active' : ''}`}
+                  aria-pressed={viewMode === 'list'}
                   onClick={() => setViewMode('list')}
                 >
                   <List size={13} strokeWidth={1.75} />
@@ -200,9 +201,8 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
               return (
                 <article
                   key={project.id}
-                  className="repo-list-row is-clickable stagger-row"
+                  className="repo-list-row stagger-row"
                   style={{ animationDelay: `${Math.min(index * 45, 180)}ms` }}
-                  onClick={() => onInspectProject(project, hasPreview ? 'live' : 'spec')}
                 >
                   <div className="repo-list-main">
                     <div className="repo-list-top">
@@ -233,7 +233,7 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                     </div>
                   </div>
 
-                  <div className="repo-list-actions" onClick={(e) => e.stopPropagation()}>
+                  <div className="repo-list-actions">
                     <button
                       type="button"
                       className="btn-secondary btn-sm"
@@ -318,9 +318,8 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
               return (
                 <article
                   key={project.id}
-                  className={`project-row dev-frame is-clickable view-swap${project.flagship ? ' is-flagship' : ''}`}
+                  className={`project-row dev-frame view-swap${project.flagship ? ' is-flagship' : ''}`}
                   style={{ animationDelay: `${Math.min(index * 55, 220)}ms` }}
-                  onClick={() => onInspectProject(project, hasPreview ? 'live' : 'spec')}
                 >
                   <div className="project-info">
                     <div>
@@ -364,7 +363,6 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
 
                     <div
                       className={`project-actions${!project.liveUrl ? ' is-no-live' : ''}`}
-                      onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
@@ -440,63 +438,62 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      className="project-shot-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onInspectProject(project, hasPreview ? 'live' : 'spec');
-                      }}
-                      aria-label={`Inspect ${project.title} in workbench`}
-                    >
-                      <div key={activeView} className="project-shot-visual view-swap">
-                        {hasResponsiveBoth && activeView === 'mobile' && project.gallery ? (
-                          <div className="flagship-gallery-strip">
-                            {project.gallery.slice(0, 3).map((screen) => {
-                              const shortCaption = screen.label
-                                .replace(/^Home Dashboard$/i, 'Home')
-                                .replace(/^Multi-Wallet Finance$/i, 'Finance')
-                                .replace(/^Academics & GPA$/i, 'Academics');
-                              return (
-                                <figure key={screen.src} className="phone-shot">
-                                  <img
-                                    src={screen.src}
-                                    alt={`${project.title}, ${screen.label}`}
-                                    loading="lazy"
-                                  />
-                                  <figcaption>{shortCaption}</figcaption>
-                                </figure>
-                              );
-                            })}
-                          </div>
-                        ) : project.screenshot ? (
-                          <div className="project-shot-frame">
-                            <img
-                              src={project.screenshot}
-                              alt={`Screenshot of ${project.title}`}
-                              loading="lazy"
-                            />
-                            <span className="shot-inspect-badge" aria-hidden="true">
-                              inspect ↗
-                            </span>
-                          </div>
-                        ) : project.specPreview ? (
-                          <div className="spec-preview-sheet">
-                            <div className="spec-preview-badge">{project.specPreview.badge}</div>
-                            <div className="spec-preview-headline">
-                              {project.specPreview.headline}
+                    <div className="project-shot-btn">
+                      <button
+                        type="button"
+                        className="project-shot-open"
+                        onClick={() => onInspectProject(project, hasPreview ? 'live' : 'spec')}
+                        aria-label={`Inspect ${project.title} in workbench`}
+                      >
+                        <div key={activeView} className="project-shot-visual view-swap">
+                          {hasResponsiveBoth && activeView === 'mobile' && project.gallery ? (
+                            <div className="flagship-gallery-strip">
+                              {project.gallery.slice(0, 3).map((screen) => {
+                                const shortCaption = screen.label
+                                  .replace(/^Home Dashboard$/i, 'Home')
+                                  .replace(/^Multi-Wallet Finance$/i, 'Finance')
+                                  .replace(/^Academics & GPA$/i, 'Academics');
+                                return (
+                                  <figure key={screen.src} className="phone-shot">
+                                    <img
+                                      src={screen.src}
+                                      alt={`${project.title}, ${screen.label}`}
+                                      loading="lazy"
+                                    />
+                                    <figcaption>{shortCaption}</figcaption>
+                                  </figure>
+                                );
+                              })}
                             </div>
-                            <dl className="spec-preview-grid">
-                              {project.specPreview.metrics.map((m) => (
-                                <div key={m.label} className="spec-preview-cell">
-                                  <dt>{m.label}</dt>
-                                  <dd>{m.value}</dd>
-                                </div>
-                              ))}
-                            </dl>
-                          </div>
-                        ) : null}
-                      </div>
+                          ) : project.screenshot ? (
+                            <div className="project-shot-frame">
+                              <img
+                                src={project.screenshot}
+                                alt={`Screenshot of ${project.title}`}
+                                loading="lazy"
+                              />
+                              <span className="shot-inspect-badge" aria-hidden="true">
+                                inspect ↗
+                              </span>
+                            </div>
+                          ) : project.specPreview ? (
+                            <div className="spec-preview-sheet">
+                              <div className="spec-preview-badge">{project.specPreview.badge}</div>
+                              <div className="spec-preview-headline">
+                                {project.specPreview.headline}
+                              </div>
+                              <dl className="spec-preview-grid">
+                                {project.specPreview.metrics.map((m) => (
+                                  <div key={m.label} className="spec-preview-cell">
+                                    <dt>{m.label}</dt>
+                                    <dd>{m.value}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            </div>
+                          ) : null}
+                        </div>
+                      </button>
 
                       <div className="project-shot-caption">
                         {hasResponsiveBoth ? (
@@ -504,11 +501,11 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                             className="card-vp-toggle"
                             role="group"
                             aria-label={`Switch ${project.title} preview aspect`}
-                            onClick={(e) => e.stopPropagation()}
                           >
                             <button
                               type="button"
                               className={`card-vp-btn${activeView === 'desktop' ? ' is-active' : ''}`}
+                              aria-pressed={activeView === 'desktop'}
                               onClick={() => setCardMode((m) => ({ ...m, [project.id]: 'desktop' }))}
                             >
                               <Monitor size={11} strokeWidth={1.75} />
@@ -517,6 +514,7 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                             <button
                               type="button"
                               className={`card-vp-btn${activeView === 'mobile' ? ' is-active' : ''}`}
+                              aria-pressed={activeView === 'mobile'}
                               onClick={() => setCardMode((m) => ({ ...m, [project.id]: 'mobile' }))}
                             >
                               <Smartphone size={11} strokeWidth={1.75} />
@@ -526,9 +524,9 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                         ) : (
                           <span className="caption-cmd">{captionLabel}</span>
                         )}
-                        <span className="caption-arrow">OPEN →</span>
+                        <span className="caption-arrow" aria-hidden="true">OPEN →</span>
                       </div>
-                    </button>
+                    </div>
                   </div>
                 </article>
               );

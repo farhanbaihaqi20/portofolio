@@ -47,7 +47,7 @@ export function CvPage({ lang, onChangeLang, onBack, onNotify }: CvPageProps) {
       onNotify?.(`copied link #/cv?lang=${lang}`, 'success');
       window.setTimeout(() => setCopiedLink(false), 1800);
     } catch {
-      // clipboard unavailable
+      onNotify?.('clipboard unavailable — copy the address bar URL manually', 'info');
     }
   };
 
@@ -102,11 +102,10 @@ export function CvPage({ lang, onChangeLang, onBack, onNotify }: CvPageProps) {
               </button>
             </div>
 
-            <div className="mini-seg cv-mode-seg" role="tablist" aria-label="Preview format">
+            <div className="mini-seg cv-mode-seg" role="group" aria-label="Preview format">
               <button
                 type="button"
-                role="tab"
-                aria-selected={viewMode === 'sheet'}
+                aria-pressed={viewMode === 'sheet'}
                 className={`mini-seg-btn${viewMode === 'sheet' ? ' is-active' : ''}`}
                 onClick={() => setViewMode('sheet')}
               >
@@ -115,8 +114,7 @@ export function CvPage({ lang, onChangeLang, onBack, onNotify }: CvPageProps) {
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={viewMode === 'pdf'}
+                aria-pressed={viewMode === 'pdf'}
                 className={`mini-seg-btn${viewMode === 'pdf' ? ' is-active' : ''}`}
                 onClick={() => setViewMode('pdf')}
               >
@@ -169,7 +167,7 @@ export function CvPage({ lang, onChangeLang, onBack, onNotify }: CvPageProps) {
         </div>
       </div>
 
-      <main className="cv-stage">
+      <main id="main-content" tabIndex={-1} className="cv-stage">
         <div className="container cv-stage-inner">
           <div className="cv-status-bar">
             <span className="cv-status-cmd">

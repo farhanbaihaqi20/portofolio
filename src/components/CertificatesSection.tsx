@@ -36,7 +36,7 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
       onNotify?.(`copied id: ${credentialId}`, 'success');
       window.setTimeout(() => setCopiedId((curr) => (curr === id ? null : curr)), 1800);
     } catch {
-      // clipboard unavailable
+      onNotify?.('clipboard unavailable — select the credential ID manually', 'info');
     }
   };
 
@@ -53,14 +53,14 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
               <h2 className="section-title">Certificates &amp; Recognition</h2>
             </div>
             <div className="section-meta">
-              {certificates.length} RECORDED · CLICK ANY ENTRY TO INSPECT
+              {certificates.length} RECORDED · DOCUMENT ARCHIVE
             </div>
           </header>
         </Reveal>
 
         <Reveal delay={60}>
           <div className="cert-toolbar">
-            <div className="filter-tabs" role="tablist" aria-label="Filter certificates by category">
+            <div className="filter-tabs" role="group" aria-label="Filter certificates by category">
               {categories.map((cat) => {
                 const count =
                   cat === 'All'
@@ -70,8 +70,7 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
                   <button
                     key={cat}
                     type="button"
-                    role="tab"
-                    aria-selected={activeCategory === cat}
+                    aria-pressed={activeCategory === cat}
                     className={`filter-tab${activeCategory === cat ? ' is-active' : ''}`}
                     onClick={() => setActiveCategory(cat)}
                   >
@@ -86,6 +85,7 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
               <button
                 type="button"
                 className={`view-toggle-btn${viewMode === 'grid' ? ' is-active' : ''}`}
+                aria-pressed={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
               >
                 <LayoutGrid size={13} strokeWidth={1.75} />
@@ -94,6 +94,7 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
               <button
                 type="button"
                 className={`view-toggle-btn${viewMode === 'ledger' ? ' is-active' : ''}`}
+                aria-pressed={viewMode === 'ledger'}
                 onClick={() => setViewMode('ledger')}
               >
                 <List size={13} strokeWidth={1.75} />
@@ -112,16 +113,12 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
                   return (
                     <article
                       key={cert.id}
-                      className="cert-card is-clickable"
-                      onClick={() => onInspectCertificate(index, filtered)}
+                      className="cert-card"
                     >
                       <button
                         type="button"
                         className="cert-mat"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onInspectCertificate(index, filtered);
-                        }}
+                        onClick={() => onInspectCertificate(index, filtered)}
                         aria-label={`Inspect certificate: ${cert.title}`}
                       >
                         <div className="cert-frame">
@@ -156,7 +153,7 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
                         <p className="cert-issuer">{cert.issuer}</p>
 
                         {cert.credentialId && (
-                          <div className={`cert-id-bar${copiedId === cert.id ? ' is-copied' : ''}`} onClick={(e) => e.stopPropagation()}>
+                          <div className={`cert-id-bar${copiedId === cert.id ? ' is-copied' : ''}`}>
                             <span className="cert-id-text" title={cert.credentialId}>
                               <span className="cert-id-key">sha/id:</span> {cert.credentialId}
                             </span>
@@ -176,11 +173,12 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
                           </div>
                         )}
 
-                        <div className="cert-card-footer" onClick={(e) => e.stopPropagation()}>
+                        <div className="cert-card-footer">
                           <button
                             type="button"
                             className="btn-secondary btn-sm"
                             onClick={() => onInspectCertificate(index, filtered)}
+                            aria-label={`Inspect document: ${cert.title}`}
                           >
                             <Maximize2 size={13} strokeWidth={1.75} />
                             <span>Inspect Document</span>
@@ -192,6 +190,7 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
                               target="_blank"
                               rel="noreferrer"
                               className="btn-ghost btn-sm"
+                              aria-label={`Verify ${cert.title} credential`}
                             >
                               <span>Verify</span>
                               <ArrowUpRight size={13} strokeWidth={1.75} />
@@ -239,6 +238,7 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
                               type="button"
                               className="btn-secondary btn-sm"
                               onClick={() => onInspectCertificate(index, filtered)}
+                              aria-label={`Inspect certificate: ${cert.title}`}
                             >
                               Inspect
                             </button>
@@ -248,6 +248,7 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
                                 target="_blank"
                                 rel="noreferrer"
                                 className="btn-ghost btn-sm"
+                                aria-label={`Verify ${cert.title} credential`}
                               >
                                 Verify ↗
                               </a>

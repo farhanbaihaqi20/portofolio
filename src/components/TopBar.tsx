@@ -43,6 +43,7 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette, onO
               key={item.id}
               href={`#${item.id}`}
               className={`nav-link${activeSection === item.id ? ' is-active' : ''}`}
+              aria-current={activeSection === item.id ? 'location' : undefined}
             >
               <span className="nav-link-idx">{item.idx}</span>
               <span>{item.label}</span>
@@ -109,6 +110,7 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette, onO
                 key={item.id}
                 href={`#${item.id}`}
                 className={`mobile-nav-pill${activeSection === item.id ? ' is-active' : ''}`}
+                aria-current={activeSection === item.id ? 'location' : undefined}
               >
                 <span className="mobile-nav-idx">{item.idx}</span>
                 <span>{item.shortLabel}</span>

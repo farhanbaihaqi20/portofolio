@@ -12,11 +12,13 @@ import {
 } from 'lucide-react';
 import { formatMonthYear } from '../content';
 import type { CertificateItem } from '../content/types';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface CertificateLightboxProps {
   items: CertificateItem[];
   currentIndex: number;
   onChangeIndex: (nextIndex: number) => void;
+  onNotify?: (message: string, kind?: 'info' | 'success') => void;
   onClose: () => void;
 }
 
@@ -24,11 +26,13 @@ export function CertificateLightbox({
   items,
   currentIndex,
   onChangeIndex,
+  onNotify,
   onClose,
 }: CertificateLightboxProps) {
   const cert = items[currentIndex];
   const [zoomed, setZoomed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const shellRef = useDialogFocus<HTMLDivElement>();
 
   const isPdf = cert.file.toLowerCase().endsWith('.pdf');
   const total = items.length;
@@ -64,7 +68,7 @@ export function CertificateLightbox({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // ignore
+      onNotify?.('clipboard unavailable — select the credential ID manually', 'info');
     }
   };
 
@@ -78,7 +82,7 @@ export function CertificateLightbox({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-shell">
+      <div className="modal-shell" ref={shellRef} tabIndex={-1}>
         <div className="modal-header">
           <div className="modal-title-row">
             <span className="project-code font-mono">
@@ -95,6 +99,7 @@ export function CertificateLightbox({
                 type="button"
                 className="util-btn"
                 onClick={() => setZoomed((z) => !z)}
+                aria-pressed={zoomed}
                 title={zoomed ? 'Reset zoom' : 'Zoom in'}
               >
                 {zoomed ? <ZoomOut size={13} strokeWidth={1.75} /> : <ZoomIn size={13} strokeWidth={1.75} />}
@@ -103,7 +108,7 @@ export function CertificateLightbox({
             )}
 
             {total > 1 && (
-              <div className="segmented" aria-label="Navigate certificates">
+              <div className="segmented" role="group" aria-label="Navigate certificates">
                 <button
                   type="button"
                   className="segmented-btn"

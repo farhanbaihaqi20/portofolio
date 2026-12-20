@@ -149,7 +149,7 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
         setCopiedKey((curr) => (curr === key ? null : curr));
       }, 1800);
     } catch {
-      // clipboard unavailable
+      onNotify?.('clipboard unavailable — select the text manually', 'info');
     }
   };
 
@@ -179,11 +179,10 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                 </span>
 
                 <div className="file-header-controls">
-                  <div className="mini-seg" role="tablist" aria-label="README view mode">
+                  <div className="mini-seg" role="group" aria-label="README view mode">
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={readmeMode === 'preview'}
+                      aria-pressed={readmeMode === 'preview'}
                       className={`mini-seg-btn${readmeMode === 'preview' ? ' is-active' : ''}`}
                       onClick={() => setReadmeMode('preview')}
                     >
@@ -192,8 +191,7 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                     </button>
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={readmeMode === 'raw'}
+                      aria-pressed={readmeMode === 'raw'}
                       className={`mini-seg-btn${readmeMode === 'raw' ? ' is-active' : ''}`}
                       onClick={() => setReadmeMode('raw')}
                     >
@@ -290,11 +288,10 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                 </span>
 
                 <div className="file-header-controls">
-                  <div className="mini-seg" role="tablist" aria-label="Record view mode">
+                  <div className="mini-seg" role="group" aria-label="Record view mode">
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={recordMode === 'formatted'}
+                      aria-pressed={recordMode === 'formatted'}
                       className={`mini-seg-btn${recordMode === 'formatted' ? ' is-active' : ''}`}
                       onClick={() => setRecordMode('formatted')}
                     >
@@ -302,8 +299,7 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                     </button>
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={recordMode === 'json'}
+                      aria-pressed={recordMode === 'json'}
                       className={`mini-seg-btn${recordMode === 'json' ? ' is-active' : ''}`}
                       onClick={() => setRecordMode('json')}
                     >
@@ -451,11 +447,10 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                 </span>
               </div>
 
-              <div className="tier-filter-group" role="tablist" aria-label="Filter skill tier">
+              <div className="tier-filter-group" role="group" aria-label="Filter skill tier">
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={tierFilter === 'all'}
+                  aria-pressed={tierFilter === 'all'}
                   className={`tier-filter-btn${tierFilter === 'all' ? ' is-active' : ''}`}
                   onClick={() => setTierFilter('all')}
                 >
@@ -463,8 +458,7 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                 </button>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={tierFilter === 'primary'}
+                  aria-pressed={tierFilter === 'primary'}
                   className={`tier-filter-btn${tierFilter === 'primary' ? ' is-active' : ''}`}
                   onClick={() => setTierFilter('primary')}
                 >
@@ -473,8 +467,7 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                 </button>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={tierFilter === 'applied'}
+                  aria-pressed={tierFilter === 'applied'}
                   className={`tier-filter-btn${tierFilter === 'applied' ? ' is-active' : ''}`}
                   onClick={() => setTierFilter('applied')}
                 >
