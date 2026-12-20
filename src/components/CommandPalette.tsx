@@ -328,7 +328,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop is-palette"
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"

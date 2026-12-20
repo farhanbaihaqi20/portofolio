@@ -19,6 +19,7 @@ import {
 import { formatMonthYear } from '../content';
 import type { ProjectItem, ViewportPreset } from '../content/types';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 
 interface ProjectWorkbenchModalProps {
   project: ProjectItem;
@@ -77,8 +78,13 @@ export function ProjectWorkbenchModal({
   const [reloadNonce, setReloadNonce] = useState(0);
   const [frameLoaded, setFrameLoaded] = useState(false);
   const [activeScreenIdx, setActiveScreenIdx] = useState(0);
+  const [screenSlideDir, setScreenSlideDir] = useState<'next' | 'prev' | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const shellRef = useDialogFocus<HTMLDivElement>();
+  const modeSeg = useSlidingIndicator<HTMLDivElement>(activeTab);
+  const vpSeg = useSlidingIndicator<HTMLDivElement>(
+    `${activeTab}:${isLiveIframe ? viewport : previewAspect}`,
+  );
 
   const iframeSrc = project.embedUrl || project.liveUrl || '';
   const displayHost = project.liveUrl
@@ -189,7 +195,13 @@ export function ProjectWorkbenchModal({
 
         {/* Sub-Toolbar: strictly view-switching controls, zero duplicate links */}
         <div className="wb-toolbar">
-          <div className="segmented wb-seg" role="group" aria-label="Inspection mode">
+          <div
+            ref={modeSeg.containerRef}
+            className="segmented wb-seg has-sliding-indicator"
+            role="group"
+            aria-label="Inspection mode"
+          >
+            <span className="sliding-indicator" style={modeSeg.indicatorStyle} aria-hidden="true" />
             {hasPreviewTab && (
               <button
                 type="button"
@@ -219,7 +231,13 @@ export function ProjectWorkbenchModal({
           <div className="wb-toolbar-right">
             {activeTab === 'live' && isLiveIframe && (
               <>
-                <div className="segmented wb-seg" role="group" aria-label="Viewport size">
+                <div
+                  ref={vpSeg.containerRef}
+                  className="segmented wb-seg has-sliding-indicator"
+                  role="group"
+                  aria-label="Viewport size"
+                >
+                  <span className="sliding-indicator" style={vpSeg.indicatorStyle} aria-hidden="true" />
                   <button
                     type="button"
                     className={`segmented-btn${viewport === 'desktop' ? ' is-active' : ''}`}
@@ -265,7 +283,13 @@ export function ProjectWorkbenchModal({
             )}
 
             {activeTab === 'live' && isInteractivePreview && hasResponsiveBoth && (
-              <div className="segmented wb-seg" role="group" aria-label="Responsive aspect preview">
+              <div
+                ref={vpSeg.containerRef}
+                className="segmented wb-seg has-sliding-indicator"
+                role="group"
+                aria-label="Responsive aspect preview"
+              >
+                <span className="sliding-indicator" style={vpSeg.indicatorStyle} aria-hidden="true" />
                 <button
                   type="button"
                   className={`segmented-btn${previewAspect === 'desktop' ? ' is-active' : ''}`}
@@ -316,7 +340,13 @@ export function ProjectWorkbenchModal({
                       aria-label={`Copy URL ${displayHost}`}
                       title="Copy URL"
                     >
-                      {copiedUrl ? <Check size={11} strokeWidth={2} /> : <Copy size={11} strokeWidth={1.75} />}
+                      {copiedUrl ? (
+                        <span className="copy-check-pop">
+                          <Check size={11} strokeWidth={2} />
+                        </span>
+                      ) : (
+                        <Copy size={11} strokeWidth={1.75} />
+                      )}
                     </button>
                   </div>
                   <span className="wb-vp-badge">{viewportBadgeLabel}</span>
@@ -361,7 +391,12 @@ export function ProjectWorkbenchModal({
                           type="button"
                           aria-pressed={activeScreenIdx === idx}
                           className={`wb-screen-btn${activeScreenIdx === idx ? ' is-active' : ''}`}
-                          onClick={() => setActiveScreenIdx(idx)}
+                          onClick={() => {
+                            if (idx !== activeScreenIdx) {
+                              setScreenSlideDir(idx > activeScreenIdx ? 'next' : 'prev');
+                              setActiveScreenIdx(idx);
+                            }
+                          }}
                         >
                           <span className="wb-screen-idx">{String(idx + 1).padStart(2, '0')}</span>
                           <span className="wb-screen-full">{screen.label}</span>
@@ -379,7 +414,16 @@ export function ProjectWorkbenchModal({
                       </div>
                       <span className="wb-vp-badge">{viewportBadgeLabel}</span>
                     </div>
-                    <div key={activeScreenIdx} className="sim-device-screen view-swap">
+                    <div
+                      key={activeScreenIdx}
+                      className={`sim-device-screen ${
+                        screenSlideDir === 'next'
+                          ? 'slide-from-right'
+                          : screenSlideDir === 'prev'
+                            ? 'slide-from-left'
+                            : 'view-swap'
+                      }`}
+                    >
                       <img
                         src={activeScreen?.src}
                         alt={`${project.title}, ${activeScreen?.label}`}
@@ -407,7 +451,9 @@ export function ProjectWorkbenchModal({
                           title="Copy URL"
                         >
                           {copiedUrl ? (
-                            <Check size={11} strokeWidth={2} />
+                            <span className="copy-check-pop">
+                              <Check size={11} strokeWidth={2} />
+                            </span>
                           ) : (
                             <Copy size={11} strokeWidth={1.75} />
                           )}

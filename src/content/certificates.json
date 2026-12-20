@@ -1,11 +1,25 @@
 [
   {
+    "id": "imphnen-member-2026",
+    "title": "IMPHNEN Official Member Certificate",
+    "issuer": "IMPHNEN (Ingin Menjadi Programmer Handal Namun Enggan Ngoding)",
+    "issuedAt": "2026-12-19",
+    "category": "Community",
+    "credentialId": "@fibeln_han",
+    "verifyUrl": "https://imphnen.dev/sertifikat/fibeln_han",
+    "file": "/certificates/imphnen.webp",
+    "note": "Official 2026 member · Region: Jawa Tengah",
+    "summary": "Official member certificate issued by the IMPHNEN developer community (Jawa Tengah) verifying membership under @fibeln_han.",
+    "skills": ["Developer Community", "Networking", "IMPHNEN"]
+  },
+  {
     "id": "action-ai-literacy-2026",
     "title": "AI Essentials: Action AI Startup University",
     "issuer": "UD IMPACT",
     "issuedAt": "2026-11-25",
     "category": "AI",
     "credentialId": "UDI-202611-aej8t2",
+    "verifyUrl": "https://udimpact.kolleges.net/en/credentials/16f5e7b8-4bdc-4273-a232-216192e3b855",
     "file": "/certificates/action-ai.webp",
     "note": "Stage 1 Certified · Completed LMS Track (77 / 77 modules) · Issued for UNNES",
     "summary": "Certificate of Completion for the Action AI Startup University: AI Essentials literacy program, finishing all 77 of 77 LMS modules and earning Stage 1 Certification.",

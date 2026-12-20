@@ -471,23 +471,62 @@ img {
   align-items: start;
 }
 
+/* Terminal `$ whoami` eyebrow — authentic CLI aesthetic with execute motion */
 .cli-eyebrow {
+  position: relative;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   padding: 0.34rem 0.7rem;
   border: 1px solid var(--rule-hairline);
+  border-radius: var(--radius-sharp);
   background-color: var(--bg-surface);
   font-family: var(--font-mono);
   font-size: 0.73rem;
   color: var(--ink-secondary);
   margin-bottom: 1.5rem;
+  overflow: hidden;
+  text-align: left;
+}
+
+.cli-eyebrow-term {
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.cli-eyebrow-term::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent-signal) 10%, transparent),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-18deg);
+}
+
+.cli-eyebrow-term:active {
+  transform: scale(0.985);
+}
+
+.cli-eyebrow-term:focus-visible {
+  outline: 2px solid var(--accent-signal);
+  outline-offset: 2px;
 }
 
 .cli-icon {
   color: var(--accent-signal);
   flex-shrink: 0;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .cli-prompt {
@@ -498,6 +537,39 @@ img {
 .cli-cmd {
   color: var(--ink-primary);
   font-weight: 500;
+  display: inline-block;
+}
+
+@keyframes termTypeReveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.cli-type-in {
+  animation: termTypeReveal 320ms steps(6, end) both;
+}
+
+.cli-stdout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  animation: termStdoutIn 280ms var(--ease-out) 300ms both;
+}
+
+@keyframes termStdoutIn {
+  from {
+    opacity: 0;
+    transform: translateX(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .cli-sep {
@@ -511,6 +583,38 @@ img {
   background-color: var(--accent-status);
   display: inline-block;
   flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cli-eyebrow-term:hover {
+    border-color: var(--rule-medium);
+    background-color: var(--bg-elevated);
+  }
+
+  .cli-eyebrow-term:hover::after {
+    opacity: 1;
+    animation: frameGlint 620ms var(--ease-out);
+  }
+
+  .cli-eyebrow-term:hover .cli-icon {
+    transform: translateX(1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cli-type-in,
+  .cli-stdout,
+  .cli-eyebrow-term:hover::after {
+    animation: none;
+    clip-path: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .cli-eyebrow-term:active,
+  .cli-eyebrow-term:hover .cli-icon {
+    transform: none;
+  }
 }
 
 .hero-dev-title {
@@ -2373,14 +2477,17 @@ img {
   gap: 0.75rem;
   padding: 0.58rem 0.7rem;
   border-radius: var(--radius-sharp);
+  border-left: 2px solid transparent;
   text-align: left;
   font-size: 0.875rem;
+  transition: background-color 80ms ease, color 80ms ease, border-color 80ms ease;
 }
 
 .palette-item:hover,
 .palette-item.is-selected {
   background-color: var(--bg-inset);
   color: var(--ink-primary);
+  border-left-color: var(--accent-signal);
 }
 
 .palette-item-hint {
@@ -2792,23 +2899,33 @@ img {
 }
 
 .modal-backdrop {
-  animation: backdropFadeIn 0.18s ease-out both;
+  animation: backdropFadeIn 0.16s var(--ease-out) both;
 }
 
-.modal-shell,
+.modal-backdrop.is-palette {
+  animation: none;
+}
+
+.modal-shell {
+  animation: modalPopIn var(--dur-modal) var(--ease-out) both;
+}
+
+/* Command Palette opens instantly — keyboard-first action (Raycast/Linear feel) */
 .palette-shell {
-  animation: modalPopIn 0.26s var(--ease-out) both;
+  animation: none;
 }
 
-/* Tactile button switch press */
+/* Tactile button switch press (proportional scale like physical keycaps) */
 .btn-primary:active,
 .btn-secondary:active,
 .btn-ghost:active,
 .util-btn:active,
 .filter-tab:active,
 .segmented-btn:active,
-.card-vp-btn:active {
-  transform: translateY(1px);
+.card-vp-btn:active,
+.mini-seg-btn:active,
+.tier-filter-btn:active {
+  transform: scale(0.97);
 }
 
 /* Clickable hero metric tiles */
@@ -2817,25 +2934,12 @@ img {
   transition: background-color 0.18s ease;
 }
 
-.dossier-metric:hover {
-  background-color: var(--bg-surface-hover);
-}
-
 .dossier-metric-num {
   transition: color 0.18s ease, transform 0.2s var(--ease-out);
 }
 
-.dossier-metric:hover .dossier-metric-num {
-  color: var(--accent-signal);
-  transform: translateY(-1px);
-}
-
 .dossier-portrait {
   transition: transform 0.55s var(--ease-out), filter 0.35s ease;
-}
-
-.dossier-card:hover .dossier-portrait {
-  filter: contrast(1.06) saturate(0.96);
 }
 
 /* Project cards: hairline accent sweep + subtle lift + arrow glide */
@@ -2867,12 +2971,7 @@ img {
 }
 
 .project-row:hover {
-  transform: translateY(-2px);
   box-shadow: var(--bevel-top), var(--shadow-card-hover);
-}
-
-.project-row:hover::before {
-  transform: scaleX(1);
 }
 
 .caption-arrow {
@@ -2882,11 +2981,6 @@ img {
   transition: transform 0.22s var(--ease-out);
 }
 
-.project-shot-btn:hover .caption-arrow {
-  transform: translateX(4px);
-}
-
-/* Certificate cards: crisp architectural lift */
 .cert-card {
   transition:
     border-color 0.2s ease,
@@ -2894,12 +2988,6 @@ img {
     box-shadow 0.26s var(--ease-out);
 }
 
-.cert-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--bevel-top), var(--shadow-card-hover);
-}
-
-/* Experience ledger rows: left vermilion rail slide + subtle content nudge */
 .exp-row {
   position: relative;
   padding-inline: 0.9rem;
@@ -2920,23 +3008,10 @@ img {
   transition: transform 0.32s var(--ease-out);
 }
 
-.exp-row:hover {
-  background-color: var(--bg-surface);
-}
-
-.exp-row:hover::before {
-  transform: scaleY(1);
-}
-
 .exp-right {
   transition: transform 0.26s var(--ease-out);
 }
 
-.exp-row:hover .exp-right {
-  transform: translateX(4px);
-}
-
-/* Capabilities chips: tactile micro-lift */
 .cap-chip {
   transition:
     border-color 0.16s ease,
@@ -2945,16 +3020,61 @@ img {
     transform 0.18s var(--ease-out);
 }
 
-.cap-chip:hover {
-  transform: translateY(-1.5px);
-}
-
 .cap-chip .tier-dot {
   transition: transform 0.18s var(--ease-out);
 }
 
-.cap-chip:hover .tier-dot {
-  transform: scale(1.25);
+/* Gate transform/sweep hover motion to fine-pointer devices to prevent sticky mobile hovers */
+@media (hover: hover) and (pointer: fine) {
+  .dossier-metric:hover {
+    background-color: var(--bg-surface-hover);
+  }
+
+  .dossier-metric:hover .dossier-metric-num {
+    color: var(--accent-signal);
+    transform: translateY(-1px);
+  }
+
+  .dossier-card:hover .dossier-portrait {
+    filter: contrast(1.06) saturate(0.96);
+  }
+
+  .project-row:hover {
+    transform: translateY(-2px);
+  }
+
+  .project-row:hover::before {
+    transform: scaleX(1);
+  }
+
+  .project-shot-btn:hover .caption-arrow {
+    transform: translateX(4px);
+  }
+
+  .cert-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--bevel-top), var(--shadow-card-hover);
+  }
+
+  .exp-row:hover {
+    background-color: var(--bg-surface);
+  }
+
+  .exp-row:hover::before {
+    transform: scaleY(1);
+  }
+
+  .exp-row:hover .exp-right {
+    transform: translateX(4px);
+  }
+
+  .cap-chip:hover {
+    transform: translateY(-1.5px);
+  }
+
+  .cap-chip:hover .tier-dot {
+    transform: scale(1.25);
+  }
 }
 
 /* Contact channel tiles: top hairline accent sweep */
@@ -4006,8 +4126,10 @@ img {
     transform 0.18s var(--ease-out);
 }
 
-.filter-tab:hover {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .filter-tab:hover {
+    transform: translateY(-1px);
+  }
 }
 
 /* Projects toolbar right (filter summary + Card|List toggle) */
@@ -4546,9 +4668,11 @@ img {
   transform: translateX(-120%) skewX(-18deg);
 }
 
-.project-shot-btn:hover .project-shot-frame::after {
-  opacity: 1;
-  animation: frameGlint 0.72s var(--ease-out);
+@media (hover: hover) and (pointer: fine) {
+  .project-shot-btn:hover .project-shot-frame::after {
+    opacity: 1;
+    animation: frameGlint 0.72s var(--ease-out);
+  }
 }
 
 /* Scroll-drawn git branch line & node pop-in */
@@ -4575,8 +4699,10 @@ img {
   transform: scale(1);
 }
 
-.exp-row:hover .git-node {
-  transform: scale(1.22);
+@media (hover: hover) and (pointer: fine) {
+  .exp-row:hover .git-node {
+    transform: scale(1.22);
+  }
 }
 
 /* Pulsing HEAD commit halo */
@@ -4610,15 +4736,17 @@ img {
   transition: transform 0.2s var(--ease-out);
 }
 
-.btn-primary:hover svg:last-child,
-.btn-secondary:hover svg:last-child,
-.btn-ghost:hover svg:last-child {
-  transform: translate(1.5px, -1.5px);
-}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover svg:last-child,
+  .btn-secondary:hover svg:last-child,
+  .btn-ghost:hover svg:last-child {
+    transform: translate(1.5px, -1.5px);
+  }
 
-.clone-btn:hover svg:last-child,
-.dev-copy-btn:hover svg {
-  transform: scale(1.08);
+  .clone-btn:hover svg:last-child,
+  .dev-copy-btn:hover svg {
+    transform: scale(1.08);
+  }
 }
 
 /* Keep focus ring strictly for keyboard navigation, not mouse clicks */
@@ -4767,10 +4895,12 @@ img {
 .readme-pillar.is-string { border-top-color: var(--syn-string); }
 .readme-pillar.is-type { border-top-color: var(--syn-type); }
 
-.readme-pillar:hover {
-  transform: translateY(-2px);
-  border-color: var(--rule-medium);
-  background-color: var(--bg-surface-hover);
+@media (hover: hover) and (pointer: fine) {
+  .readme-pillar:hover {
+    transform: translateY(-2px);
+    border-color: var(--rule-medium);
+    background-color: var(--bg-surface-hover);
+  }
 }
 
 .readme-pillar-head {
@@ -6185,6 +6315,528 @@ img {
     flex: 1;
     height: 36px;
     justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   Motion Polish v2 — Sliding Indicators, Origin Popover, Directional Slides,
+   Copy Check Morph, Hero Ticker Hairline & Symmetric Toast Exit
+   ========================================================================== */
+
+/* 1. Recessed-trough developer segmented control (Linear × GitHub × Raycast style)
+   Uses exact `width` + `translate3d` so 1px borders and border-radius stay razor sharp. */
+.has-sliding-indicator {
+  position: relative;
+  background-color: var(--bg-inset);
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.has-sliding-indicator > button {
+  position: relative;
+  z-index: 1;
+  border-radius: calc(var(--radius-sm) - 2px);
+  border-color: transparent;
+  background-color: transparent;
+  transition: color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
+}
+
+.has-sliding-indicator > button + button {
+  border-left: none;
+}
+
+.sliding-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--rule-medium);
+  box-shadow: var(--bevel-top), 0 1px 3px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    width var(--dur-base) var(--ease-out),
+    opacity var(--dur-fast) ease;
+}
+
+[data-theme='paper'] .sliding-indicator {
+  box-shadow: 0 1px 2px rgba(23, 22, 20, 0.08);
+}
+
+.has-sliding-indicator > .segmented-btn.is-active,
+.has-sliding-indicator > .mini-seg-btn.is-active,
+.has-sliding-indicator > .view-toggle-btn.is-active,
+.has-sliding-indicator > .tier-filter-btn.is-active {
+  background-color: transparent;
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.has-sliding-indicator > .segmented-btn:not(.is-active),
+.has-sliding-indicator > .mini-seg-btn:not(.is-active),
+.has-sliding-indicator > .view-toggle-btn:not(.is-active),
+.has-sliding-indicator > .tier-filter-btn:not(.is-active) {
+  color: var(--ink-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .has-sliding-indicator > .segmented-btn:not(.is-active):hover,
+  .has-sliding-indicator > .mini-seg-btn:not(.is-active):hover,
+  .has-sliding-indicator > .view-toggle-btn:not(.is-active):hover,
+  .has-sliding-indicator > .tier-filter-btn:not(.is-active):hover {
+    color: var(--ink-primary);
+  }
+}
+
+.has-sliding-indicator > .segmented-btn.is-active svg,
+.has-sliding-indicator > .mini-seg-btn.is-active svg,
+.has-sliding-indicator > .view-toggle-btn.is-active svg {
+  color: var(--accent-signal);
+}
+
+/* Functional minimal developer footer (replaces decorative Vim statusline) */
+.dev-footer {
+  background-color: var(--bg-inset);
+  padding-block: 1.05rem;
+}
+
+.dev-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.dev-footer-brand {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.48rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.dev-footer-handle {
+  color: var(--ink-primary);
+  font-weight: 600;
+  transition: color var(--dur-fast) ease;
+}
+
+.dev-footer-handle:hover {
+  color: var(--accent-signal);
+}
+
+.dev-footer-sep {
+  opacity: 0.4;
+}
+
+.dev-footer-copy {
+  color: var(--ink-secondary);
+}
+
+.dev-footer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule-hairline);
+  background-color: var(--bg-surface);
+  font-size: 0.66rem;
+  color: var(--ink-secondary);
+}
+
+.dev-footer-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.45rem;
+}
+
+.dev-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.24rem 0.5rem;
+  border-radius: var(--radius-sharp);
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.dev-footer-link:hover {
+  color: var(--ink-primary);
+  background-color: var(--bg-surface);
+  border-color: var(--rule-hairline);
+}
+
+.dev-footer-cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  margin-left: 0.2rem;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--rule-default);
+  background-color: var(--bg-surface);
+  box-shadow: var(--kbd-shadow);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
+}
+
+.dev-footer-cmd:hover {
+  border-color: var(--accent-signal);
+  color: var(--accent-signal);
+}
+
+.dev-footer-cmd:active,
+.dev-footer-top:active {
+  transform: scale(0.96);
+}
+
+.dev-footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.55rem;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--rule-hairline);
+  background-color: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-secondary);
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
+}
+
+.dev-footer-top:hover {
+  border-color: var(--rule-medium);
+  color: var(--ink-primary);
+}
+
+@media (max-width: 720px) {
+  .dev-footer {
+    padding-block: 1rem;
+  }
+
+  .dev-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .dev-footer-cmd {
+    display: none;
+  }
+
+  .dev-footer-links {
+    margin-left: -0.5rem;
+  }
+}
+
+/* 3. Origin-aware popover enter/exit (CV download menu) */
+@keyframes popoverEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popoverExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+  }
+}
+
+.cv-dl-popover.is-popover-motion {
+  transform-origin: top right;
+  animation: popoverEnter var(--dur-fast) var(--ease-out) both;
+}
+
+.cv-dl-popover.is-popover-motion.is-exiting {
+  animation: popoverExit 140ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .cv-dl-popover.is-popover-motion {
+    transform-origin: top left;
+  }
+}
+
+/* 4. Copy checkmark micro-pop */
+@keyframes copyCheckPop {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.copy-check-pop {
+  display: inline-flex;
+  animation: copyCheckPop 160ms var(--ease-out) both;
+}
+
+/* 5. Directional horizontal transitions (Certificate Lightbox & Workbench Mobile Inspector) */
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.slide-from-right {
+  animation: slideFromRight var(--dur-base) var(--ease-out) both;
+}
+
+.slide-from-left {
+  animation: slideFromLeft var(--dur-base) var(--ease-out) both;
+}
+
+/* Subtle blur-masked aspect swap on project card preview */
+@keyframes previewCrossfade {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+    filter: blur(1.5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.preview-swap {
+  animation: previewCrossfade 220ms var(--ease-out) both;
+}
+
+/* Lightbox zoom cursor affordance */
+.lightbox-viewer img {
+  cursor: zoom-in;
+}
+
+.lightbox-viewer img.is-zoomed {
+  cursor: zoom-out;
+}
+
+/* 6. Symmetric toast exit */
+@keyframes toastOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+.term-toast.is-exiting {
+  animation: toastOut var(--dur-exit) var(--ease-out) both;
+}
+
+/* 7. Capabilities count badge pop & subtle card stagger */
+@keyframes countPop {
+  from {
+    transform: scale(0.86);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.capabilities-count-badge.is-pop {
+  animation: countPop 160ms var(--ease-out) both;
+}
+
+.scroll-reveal.is-visible .cap-card {
+  animation: rowSlideIn 280ms var(--ease-out) both;
+}
+
+.scroll-reveal.is-visible .cap-card:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.scroll-reveal.is-visible .cap-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.scroll-reveal.is-visible .cap-card:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+/* Complete reduced motion safety net */
+@media (prefers-reduced-motion: reduce) {
+  .copy-check-pop,
+  .slide-from-right,
+  .slide-from-left,
+  .preview-swap,
+  .capabilities-count-badge.is-pop,
+  .scroll-reveal.is-visible .cap-card,
+  .cv-dl-popover.is-popover-motion,
+  .cv-dl-popover.is-popover-motion.is-exiting,
+  .term-toast.is-exiting {
+    animation: none;
+  }
+
+  .sliding-indicator {
+    transition: opacity 120ms ease;
+  }
+
+  .wb-close-btn:active,
+  .wb-reload-btn:active,
+  .wb-popout-btn:active,
+  .wb-copy-btn:active,
+  .wb-screen-btn:active,
+  .wb-seg .segmented-btn:active,
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-ghost:active,
+  .util-btn:active,
+  .filter-tab:active,
+  .segmented-btn:active,
+  .card-vp-btn:active,
+  .mini-seg-btn:active,
+  .tier-filter-btn:active {
+    transform: none;
+  }
+}
+
+/* Certificate preview protection (anti-casual-download + subtle watermark) */
+.cert-protected-media {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cert-protected-media img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.cert-watermark {
+  position: absolute;
+  inset: -40%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2rem;
+  transform: rotate(-22deg);
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+
+.cert-watermark span {
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 1.1vw, 0.72rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(18, 22, 32, 0.14);
+  white-space: nowrap;
+}
+
+.cert-watermark.is-lightbox {
+  gap: 4.5rem;
+}
+
+.cert-watermark.is-lightbox span {
+  font-size: clamp(0.75rem, 1.5vw, 1.05rem);
+  letter-spacing: 0.24em;
+  color: rgba(18, 22, 32, 0.12);
+}
+
+.lightbox-protected-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+  cursor: zoom-in;
+}
+
+.lightbox-protected-wrap.is-zoomed {
+  max-width: none;
+  max-height: none;
+  width: 155%;
+  flex-shrink: 0;
+  cursor: zoom-out;
+}
+
+.lightbox-protected-wrap.is-zoomed img.is-zoomed {
+  width: 100%;
+}
+
+.cert-protected-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.36rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  background-color: var(--bg-inset);
+  border: 1px solid var(--rule-hairline);
+  border-radius: var(--radius-sharp);
+}
+
+/* Hide certificate previews on print */
+@media print {
+  .cert-protected-media,
+  .lightbox-viewer {
+    visibility: hidden !important;
   }
 }
 

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { certificates, formatMonthYear, getCertificateCategories } from '../content';
 import type { CertificateItem } from '../content/types';
+import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import { Reveal } from './Reveal';
 
 interface CertificatesSectionProps {
@@ -23,6 +24,7 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
   const [activeCategory, setActiveCategory] = useState('All');
   const [viewMode, setViewMode] = useState<'grid' | 'ledger'>('grid');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const viewToggle = useSlidingIndicator<HTMLDivElement>(viewMode);
 
   const filtered = useMemo(() => {
     if (activeCategory === 'All') return certificates;
@@ -81,7 +83,13 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
               })}
             </div>
 
-            <div className="view-toggle" role="group" aria-label="Certificate layout view">
+            <div
+              ref={viewToggle.containerRef}
+              className="view-toggle has-sliding-indicator"
+              role="group"
+              aria-label="Certificate layout view"
+            >
+              <span className="sliding-indicator" style={viewToggle.indicatorStyle} aria-hidden="true" />
               <button
                 type="button"
                 className={`view-toggle-btn${viewMode === 'grid' ? ' is-active' : ''}`}
@@ -121,15 +129,32 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
                         onClick={() => onInspectCertificate(index, filtered)}
                         aria-label={`Inspect certificate: ${cert.title}`}
                       >
-                        <div className="cert-frame">
+                        <div
+                          className="cert-frame cert-protected-media"
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            onNotify?.('certificate previews are protected from download', 'info');
+                          }}
+                          onDragStart={(e) => e.preventDefault()}
+                        >
                           {previewImage ? (
-                            <img src={previewImage} alt={cert.title} loading="lazy" />
+                            <img
+                              src={previewImage}
+                              alt={cert.title}
+                              loading="lazy"
+                              draggable={false}
+                              onDragStart={(e) => e.preventDefault()}
+                            />
                           ) : (
                             <div className="cert-pdf-placeholder">
                               <FileText size={28} strokeWidth={1.5} />
-                              <span>PDF DOCUMENT · CLICK TO VIEW</span>
+                              <span>PROTECTED DOCUMENT · CLICK TO VIEW</span>
                             </div>
                           )}
+                          <span className="cert-watermark" aria-hidden="true">
+                            <span>PREVIEW ONLY · FARHAN BAIHAQI</span>
+                            <span>PREVIEW ONLY · FARHAN BAIHAQI</span>
+                          </span>
                         </div>
                       </button>
 
@@ -165,7 +190,9 @@ export function CertificatesSection({ onInspectCertificate, onNotify }: Certific
                               aria-label={`Copy credential ID ${cert.credentialId}`}
                             >
                               {copiedId === cert.id ? (
-                                <Check size={12} strokeWidth={2} />
+                                <span className="copy-check-pop">
+                                  <Check size={12} strokeWidth={2} />
+                                </span>
                               ) : (
                                 <Copy size={12} strokeWidth={1.75} />
                               )}

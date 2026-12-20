@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { profile } from '../content/profile';
+import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import { Reveal } from './Reveal';
 
 type TierFilter = 'all' | 'primary' | 'applied';
@@ -87,6 +88,9 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
   const [readmeMode, setReadmeMode] = useState<ReadmeMode>('preview');
   const [recordMode, setRecordMode] = useState<RecordMode>('formatted');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const readmeSeg = useSlidingIndicator<HTMLDivElement>(readmeMode);
+  const recordSeg = useSlidingIndicator<HTMLDivElement>(recordMode);
+  const tierSeg = useSlidingIndicator<HTMLDivElement>(tierFilter);
 
   const totalTools = profile.skills.reduce((sum, g) => sum + g.items.length, 0);
   const visibleToolsCount = useMemo(() => {
@@ -179,7 +183,13 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                 </span>
 
                 <div className="file-header-controls">
-                  <div className="mini-seg" role="group" aria-label="README view mode">
+                  <div
+                    ref={readmeSeg.containerRef}
+                    className="mini-seg has-sliding-indicator"
+                    role="group"
+                    aria-label="README view mode"
+                  >
+                    <span className="sliding-indicator" style={readmeSeg.indicatorStyle} aria-hidden="true" />
                     <button
                       type="button"
                       aria-pressed={readmeMode === 'preview'}
@@ -207,7 +217,9 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                     aria-label="Copy README markdown"
                   >
                     {copiedKey === 'readme' ? (
-                      <Check size={11} strokeWidth={2} />
+                      <span className="copy-check-pop">
+                        <Check size={11} strokeWidth={2} />
+                      </span>
                     ) : (
                       <Copy size={11} strokeWidth={1.75} />
                     )}
@@ -288,7 +300,13 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                 </span>
 
                 <div className="file-header-controls">
-                  <div className="mini-seg" role="group" aria-label="Record view mode">
+                  <div
+                    ref={recordSeg.containerRef}
+                    className="mini-seg has-sliding-indicator"
+                    role="group"
+                    aria-label="Record view mode"
+                  >
+                    <span className="sliding-indicator" style={recordSeg.indicatorStyle} aria-hidden="true" />
                     <button
                       type="button"
                       aria-pressed={recordMode === 'formatted'}
@@ -314,7 +332,9 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                     aria-label="Copy academic record JSON"
                   >
                     {copiedKey === 'record' ? (
-                      <Check size={11} strokeWidth={2} />
+                      <span className="copy-check-pop">
+                        <Check size={11} strokeWidth={2} />
+                      </span>
                     ) : (
                       <Copy size={11} strokeWidth={1.75} />
                     )}
@@ -387,7 +407,9 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
                             aria-label="Copy ORCID ID"
                           >
                             {copiedKey === 'orcid' ? (
-                              <Check size={10} strokeWidth={2} />
+                              <span className="copy-check-pop">
+                                <Check size={10} strokeWidth={2} />
+                              </span>
                             ) : (
                               <Copy size={10} strokeWidth={1.75} />
                             )}
@@ -442,12 +464,18 @@ export function AboutSection({ onNotify }: AboutSectionProps) {
             <div className="capabilities-bar">
               <div className="capabilities-title-group">
                 <span className="capabilities-title">stack.manifest.json</span>
-                <span className="capabilities-count-badge">
+                <span key={visibleToolsCount} className="capabilities-count-badge is-pop">
                   {visibleToolsCount}/{totalTools}
                 </span>
               </div>
 
-              <div className="tier-filter-group" role="group" aria-label="Filter skill tier">
+              <div
+                ref={tierSeg.containerRef}
+                className="tier-filter-group has-sliding-indicator"
+                role="group"
+                aria-label="Filter skill tier"
+              >
+                <span className="sliding-indicator" style={tierSeg.indicatorStyle} aria-hidden="true" />
                 <button
                   type="button"
                   aria-pressed={tierFilter === 'all'}

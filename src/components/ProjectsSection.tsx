@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { formatMonthYear, projects } from '../content';
 import type { ProjectItem } from '../content/types';
+import { useSlidingIndicator } from '../hooks/useSlidingIndicator';
 import { Reveal } from './Reveal';
 
 interface ProjectsSectionProps {
@@ -86,6 +87,7 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
   const [stackFilter, setStackFilter] = useState<StackFilter>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('card');
   const [copiedCloneId, setCopiedCloneId] = useState<string | null>(null);
+  const viewToggle = useSlidingIndicator<HTMLDivElement>(viewMode);
 
   const filteredProjects = useMemo(() => {
     const active = PROJECT_FILTERS.find((f) => f.id === stackFilter) ?? PROJECT_FILTERS[0];
@@ -157,7 +159,13 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                 <span className="filter-prompt">$</span> ls --filter={stackFilter} ({filteredProjects.length}/{projects.length})
               </span>
 
-              <div className="view-toggle" role="group" aria-label="Project layout view">
+              <div
+                ref={viewToggle.containerRef}
+                className="view-toggle has-sliding-indicator"
+                role="group"
+                aria-label="Project layout view"
+              >
+                <span className="sliding-indicator" style={viewToggle.indicatorStyle} aria-hidden="true" />
                 <button
                   type="button"
                   className={`view-toggle-btn${viewMode === 'card' ? ' is-active' : ''}`}
@@ -262,7 +270,9 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                       title={`Copy: git clone ${project.repoUrl}.git`}
                     >
                       {copiedCloneId === project.id ? (
-                        <Check size={12} strokeWidth={2} />
+                        <span className="copy-check-pop">
+                          <Check size={12} strokeWidth={2} />
+                        </span>
                       ) : (
                         <GitBranch size={12} strokeWidth={1.75} />
                       )}
@@ -404,7 +414,9 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                         title={`Copy: git clone ${project.repoUrl}.git`}
                       >
                         {copiedCloneId === project.id ? (
-                          <Check size={13} strokeWidth={2} />
+                          <span className="copy-check-pop">
+                            <Check size={13} strokeWidth={2} />
+                          </span>
                         ) : (
                           <GitBranch size={13} strokeWidth={1.75} />
                         )}
@@ -445,7 +457,7 @@ export function ProjectsSection({ onInspectProject, onNotify }: ProjectsSectionP
                         onClick={() => onInspectProject(project, hasPreview ? 'live' : 'spec')}
                         aria-label={`Inspect ${project.title} in workbench`}
                       >
-                        <div key={activeView} className="project-shot-visual view-swap">
+                        <div key={activeView} className="project-shot-visual preview-swap">
                           {hasResponsiveBoth && activeView === 'mobile' && project.gallery ? (
                             <div className="flagship-gallery-strip">
                               {project.gallery.slice(0, 3).map((screen) => {

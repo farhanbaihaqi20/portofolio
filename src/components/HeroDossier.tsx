@@ -5,6 +5,7 @@ import { experience } from '../content/experience';
 import { profile } from '../content/profile';
 import type { CvLang } from '../content/types';
 import { ScrambleText } from './ScrambleText';
+import { usePresenceExit } from '../hooks/usePresenceExit';
 
 const KINETIC_INTERVAL_MS = 3400;
 
@@ -31,12 +32,14 @@ interface HeroDossierProps {
 }
 
 export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
+  const [whoamiRun, setWhoamiRun] = useState(0);
   const [modeIndex, setModeIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('now');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [dlMenuOpen, setDlMenuOpen] = useState(false);
   const dlMenuRef = useRef<HTMLDivElement>(null);
+  const { rendered: dlPopoverRendered, exiting: dlPopoverExiting } = usePresenceExit(dlMenuOpen, 140);
 
   useEffect(() => {
     if (!dlMenuOpen) return;
@@ -86,14 +89,23 @@ export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
     <section id="top" className="hero">
       <div className="container hero-grid">
         <div className="reveal">
-          <div className="cli-eyebrow">
+          <button
+            key={whoamiRun}
+            type="button"
+            className="cli-eyebrow cli-eyebrow-term"
+            onClick={() => setWhoamiRun((n) => n + 1)}
+            title="Click to re-run whoami"
+            aria-label={`Terminal command whoami: ${profile.availability}. Click to replay`}
+          >
             <Terminal size={13} strokeWidth={1.8} className="cli-icon" aria-hidden="true" />
             <span className="cli-prompt">$</span>
-            <span className="cli-cmd">whoami</span>
-            <span className="cli-sep" aria-hidden="true">—</span>
-            <span className="status-dot is-live" aria-hidden="true" />
-            <span>{profile.availability}</span>
-          </div>
+            <span className="cli-cmd cli-type-in">whoami</span>
+            <span className="cli-stdout">
+              <span className="cli-sep" aria-hidden="true">—</span>
+              <span className="status-dot is-live" aria-hidden="true" />
+              <span>{profile.availability}</span>
+            </span>
+          </button>
 
           <h1 className="hero-dev-title reveal reveal-d1">
             <span className="hero-greeting">Hi, I&apos;m</span>
@@ -156,8 +168,12 @@ export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
                   <Download size={14} strokeWidth={1.8} />
                 </button>
 
-                {dlMenuOpen && (
-                  <div className="cv-dl-popover view-swap" role="menu" aria-label="Choose CV language">
+                {dlPopoverRendered && (
+                  <div
+                    className={`cv-dl-popover is-popover-motion${dlPopoverExiting ? ' is-exiting' : ''}`}
+                    role="menu"
+                    aria-label="Choose CV language"
+                  >
                     <div className="cv-dl-popover-head">
                       <span className="syn-k">$</span> download cv --lang
                     </div>
@@ -306,7 +322,13 @@ export function HeroDossier({ onNotify, onOpenCv }: HeroDossierProps) {
                         <span className="syn-s">{profile.email}</span>
                       </span>
                       <button type="button" className="dev-copy-btn" onClick={handleCopyEmail}>
-                        {copiedEmail ? <Check size={11} strokeWidth={2} /> : <Copy size={11} strokeWidth={1.75} />}
+                        {copiedEmail ? (
+                          <span className="copy-check-pop">
+                            <Check size={11} strokeWidth={2} />
+                          </span>
+                        ) : (
+                          <Copy size={11} strokeWidth={1.75} />
+                        )}
                         <span>{copiedEmail ? 'copied!' : 'copy'}</span>
                       </button>
                     </span>

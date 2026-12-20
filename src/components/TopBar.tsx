@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Command, Contrast, FileText, Moon, Search, Sun } from 'lucide-react';
 import { profile } from '../content/profile';
 import { useLiveClock } from '../hooks/useLiveClock';
@@ -24,6 +25,21 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette, onO
   const clock = useLiveClock(profile.timezone);
   const progress = useScrollProgress();
   const isCvOpen = activeSection === 'cv';
+  const mobileSubnavRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!activeSection || isCvOpen) return;
+    const container = mobileSubnavRef.current;
+    if (!container) return;
+    const activePill = container.querySelector<HTMLElement>('.mobile-nav-pill.is-active');
+    if (!activePill) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    activePill.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [activeSection, isCvOpen]);
 
   return (
     <header className="topbar">
@@ -104,7 +120,7 @@ export function TopBar({ activeSection, theme, onToggleTheme, onOpenPalette, onO
 
       {!isCvOpen && (
         <nav className="mobile-subnav" aria-label="Mobile section navigation">
-          <div className="container mobile-subnav-inner">
+          <div className="container mobile-subnav-inner" ref={mobileSubnavRef}>
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}

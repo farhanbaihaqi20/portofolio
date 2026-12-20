@@ -199,7 +199,7 @@ export default function App() {
           </main>
         )}
 
-        <SiteFooter theme={theme} />
+        <SiteFooter onOpenCv={handleOpenCv} onOpenPalette={openPalette} />
       </div>
 
       {inspectedProject && (
@@ -236,7 +236,6 @@ export default function App() {
       )}
 
       <TerminalToast
-        key={toast?.id ?? 'idle'}
         message={toast?.message ?? null}
         kind={toast?.kind}
         liftMobile={cvRoute.isCv}

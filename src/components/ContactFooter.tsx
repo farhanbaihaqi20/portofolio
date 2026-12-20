@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ArrowUp, ArrowUpRight, Check, Copy, Download, FileText, Mail } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Check, Command, Copy, Download, FileText, Mail } from 'lucide-react';
 import { profile } from '../content/profile';
 import type { CvLang } from '../content/types';
-import { THEME_LABELS, type ThemeMode } from '../hooks/useTheme';
 import { Reveal } from './Reveal';
 
 interface ContactSectionProps {
@@ -11,7 +10,8 @@ interface ContactSectionProps {
 }
 
 interface SiteFooterProps {
-  theme: ThemeMode;
+  onOpenCv?: (lang?: CvLang) => void;
+  onOpenPalette?: () => void;
 }
 
 export function ContactSection({ onNotify, onOpenCv }: ContactSectionProps) {
@@ -109,7 +109,9 @@ export function ContactSection({ onNotify, onOpenCv }: ContactSectionProps) {
                   <div className="dispatch-email-actions">
                     <button type="button" className="btn-primary btn-sm" onClick={handleCopyEmail}>
                       {copiedEmail ? (
-                        <Check size={13} strokeWidth={2} />
+                        <span className="copy-check-pop">
+                          <Check size={13} strokeWidth={2} />
+                        </span>
                       ) : (
                         <Copy size={13} strokeWidth={1.75} />
                       )}
@@ -182,38 +184,60 @@ export function ContactSection({ onNotify, onOpenCv }: ContactSectionProps) {
   );
 }
 
-export function SiteFooter({ theme }: SiteFooterProps) {
+export function SiteFooter({ onOpenCv, onOpenPalette }: SiteFooterProps) {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="footer statusbar-footer">
-        <div className="container footer-inner">
-          <div className="statusbar-left">
-            <span className="statusbar-mode">NORMAL</span>
-            <span className="statusbar-branch">main*</span>
-            <span className="statusbar-sep">·</span>
-            <span>{profile.handle}</span>
-            <span className="statusbar-sep">·</span>
-            <span className="statusbar-theme">{THEME_LABELS[theme].name.toLowerCase()}</span>
-            <span className="statusbar-sep">·</span>
-            <span>UTF-8</span>
-          </div>
-
-          <div className="statusbar-keys" aria-label="Keyboard shortcuts">
-            <span>
-              <kbd className="kbd-cap">/</kbd> search
-            </span>
-            <span>
-              <kbd className="kbd-cap">T</kbd> theme
-            </span>
-            <span>
-              <kbd className="kbd-cap">Esc</kbd> close
-            </span>
-          </div>
-
-          <a href="#top" className="btn-ghost btn-sm" style={{ padding: '0.25rem 0.5rem' }}>
-            <ArrowUp size={13} strokeWidth={1.75} />
-            <span>Top</span>
+    <footer className="footer dev-footer">
+      <div className="container dev-footer-inner">
+        <div className="dev-footer-brand">
+          <a href="#top" className="dev-footer-handle">
+            <span className="syn-k">~/</span>
+            <span>farhan</span>
           </a>
+          <span className="dev-footer-sep" aria-hidden="true">·</span>
+          <span className="dev-footer-copy">© {year} {profile.name}</span>
+          <span className="dev-footer-status">
+            <span className="status-dot is-live" aria-hidden="true" />
+            <span>Semarang, ID</span>
+          </span>
         </div>
+
+        <nav className="dev-footer-links" aria-label="Footer quick links">
+          <a href={profile.socials.github} target="_blank" rel="noreferrer" className="dev-footer-link">
+            <span>GitHub</span>
+            <ArrowUpRight size={11} strokeWidth={1.75} />
+          </a>
+          <a href={profile.socials.linkedin} target="_blank" rel="noreferrer" className="dev-footer-link">
+            <span>LinkedIn</span>
+            <ArrowUpRight size={11} strokeWidth={1.75} />
+          </a>
+          <a href={`mailto:${profile.email}`} className="dev-footer-link">
+            <span>Email</span>
+          </a>
+          {onOpenCv && (
+            <button type="button" className="dev-footer-link" onClick={() => onOpenCv('en')}>
+              <span>CV</span>
+            </button>
+          )}
+          {onOpenPalette && (
+            <button
+              type="button"
+              className="dev-footer-cmd"
+              onClick={onOpenPalette}
+              title="Open command palette (Ctrl+K)"
+            >
+              <Command size={11} strokeWidth={1.75} />
+              <span>Ctrl+K</span>
+            </button>
+          )}
+        </nav>
+
+        <a href="#top" className="dev-footer-top" aria-label="Back to top">
+          <ArrowUp size={13} strokeWidth={1.75} />
+          <span>Top</span>
+        </a>
+      </div>
     </footer>
   );
 }
