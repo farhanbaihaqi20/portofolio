@@ -1,5 +1,19 @@
 [
   {
+    "id": "dicoding-python-2026",
+    "title": "Memulai Pemrograman dengan Python",
+    "issuer": "Dicoding Indonesia",
+    "issuedAt": "2026-12-21",
+    "validUntil": "2029-12-21",
+    "category": "Programming",
+    "credentialId": "KEXLMQ0DRZG2",
+    "verifyUrl": "https://www.dicoding.com/certificates/KEXLMQ0DRZG2",
+    "file": "/certificates/dicoding-python.webp",
+    "note": "60 hours · Google Developers Authorized Training Partner · Final exam completed",
+    "summary": "Certificate of Competency for completing Dicoding's industry-aligned Python fundamentals course (60 hours), covering data handling, control flow, arrays and matrices, subprograms, OOP, PEP 8 style guide, unit testing, and popular Python libraries using VS Code, Jupyter Notebook, and Google Colab.",
+    "skills": ["Python", "OOP", "Unit Testing", "PEP 8"]
+  },
+  {
     "id": "imphnen-member-2026",
     "title": "IMPHNEN Official Member Certificate",
     "issuer": "IMPHNEN (Ingin Menjadi Programmer Handal Namun Enggan Ngoding)",
